@@ -1,0 +1,38 @@
+# File tạm của Microsoft Office (Word, Excel, PowerPoint)
+~$*
+*.tmp
+
+# Hệ điều hành
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Node.js / Web
+node_modules/
+dist/
+build/
+.next/
+.vite/
+
+# Biến môi trường & secrets
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
