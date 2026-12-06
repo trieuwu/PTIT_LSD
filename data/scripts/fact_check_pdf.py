@@ -17,11 +17,15 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+RAW_DIR = REPO_ROOT / "data" / "raw"
 STUDY_DATA_PATH = REPO_ROOT / "data" / "processed" / "study_data.json"
-PDF_PATH = REPO_ROOT / "Giáo trình Lịch sử Đảng.pdf"
-SCRATCH_PAGES = Path(
-    r"C:\Users\THTP\.gemini\antigravity-cli\brain\5360d6c9-8ccc-4ff6-adba-4673e962fc8c\scratch\textbook_pages.json"
+PDF_PATH = (
+    RAW_DIR / "Giáo trình Lịch sử Đảng.pdf"
+    if (RAW_DIR / "Giáo trình Lịch sử Đảng.pdf").exists()
+    else REPO_ROOT / "Giáo trình Lịch sử Đảng.pdf"
 )
+CACHE_DIR = REPO_ROOT / "data" / ".cache"
+CACHE_PAGES = CACHE_DIR / "textbook_pages.json"
 REPORT_OUT = REPO_ROOT / "data" / "processed" / "fact_check_report.json"
 
 STOPWORDS = {
@@ -42,13 +46,15 @@ def norm(s: str) -> str:
 
 
 def load_pages() -> list[dict[str, Any]]:
-    if SCRATCH_PAGES.exists():
-        pages = json.loads(SCRATCH_PAGES.read_text(encoding="utf-8"))
+    if CACHE_PAGES.exists():
+        pages = json.loads(CACHE_PAGES.read_text(encoding="utf-8"))
     else:
         from pypdf import PdfReader
 
         reader = PdfReader(str(PDF_PATH))
         pages = [{"page": i, "text": p.extract_text() or ""} for i, p in enumerate(reader.pages, 1)]
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        CACHE_PAGES.write_text(json.dumps(pages, ensure_ascii=False), encoding="utf-8")
     for p in pages:
         p["norm"] = norm(p["text"])
         # Also create date-normalized string where dashes/slashes become single dash

@@ -1,53 +1,70 @@
 # PTIT - Lịch sử Đảng (Ôn Tập Phản Xạ)
 
-Web ôn tập môn **Lịch sử Đảng Cộng sản Việt Nam** (PTIT) tối giản, tươi sáng, dễ nhớ nhanh với 4 chế độ học phản xạ:
-- **⚡ Trắc nghiệm 4 đáp án** (sát form thi PTIT, tự gom câu sai để ôn lại ngay)
-- **🧩 Match Game ghép cặp tốc độ** (5 cặp/ván, có **Bộ Siêu Dễ Nhầm**, đếm giây & kỷ lục)
-- **🃏 Flashcard tối giản** (368 thẻ chuẩn hóa từ `LSĐ.docx`, chế độ điền khuyết bôi vàng, chỉ 2 nút `Chưa nhớ` tự lặp sau 3 thẻ & `Đã nhớ`)
+Web ôn tập môn **Lịch sử Đảng Cộng sản Việt Nam** (PTIT) tối giản, tươi sáng, dễ nhớ nhanh với 4 chế độ học phản xạ đã đối chiếu nguyên văn theo Giáo trình:
+- **⚡ Trắc nghiệm 4 đáp án** (83 câu sát form thi PTIT, trích dẫn nguyên văn Giáo trình kèm số trang, tự gom câu sai để ôn lại ngay)
+- **🧩 Match Game ghép cặp tốc độ** (61 cặp, 5 cặp/ván, có **Bộ Siêu Dễ Nhầm**, đếm giây & kỷ lục)
+- **🃏 Flashcard tối giản** (368 thẻ chuẩn hóa 100% từ `LSĐ.docx`, chế độ điền khuyết bôi vàng, chỉ 2 nút `Chưa nhớ` tự lặp sau 3 thẻ & `Đã nhớ`)
 - **🗺️ Dòng thời gian (1858 → 2011) & 5 Bảng So sánh Chống Nhầm**
 
 🌐 **Học online trực tiếp:** https://trieuwu.github.io/PTIT_LSD/
 
-## Tài liệu nguồn & Bản quyền
+## Tác giả & Bản quyền
 
-- `LSĐ.docx` — Tài liệu gốc dùng để trích xuất và chuẩn hóa dữ liệu ôn tập.  
-  *Bản quyền trí tuệ thuộc về chị Văn Thị Mai Linh - D23 CNTT PTIT - CLB Lập Trình PTIT.*
+- **Xây dựng web & chuẩn hóa dữ liệu:** **Hà Tiến Triệu** — GitHub [@trieuwu](https://github.com/trieuwu)
+- **Tài liệu gốc (`LSĐ.docx`):** *Bản quyền trí tuệ thuộc về chị Văn Thị Mai Linh - D23 CNTT PTIT - CLB Lập Trình PTIT.*
 
-## Cấu trúc thư mục
+## Cấu trúc thư mục chuẩn dự án
 
 ```text
 PTIT_LSD/
-├── LSĐ.docx                                # Tài liệu gốc
-├── .github/workflows/deploy-pages.yml      # Tự động build & deploy lên GitHub Pages
-├── data/                                   # Lưu trữ & pipeline bóc tách chuẩn hóa dữ liệu
+├── .editorconfig                           # Chuẩn định dạng code (UTF-8, LF, indent)
+├── .gitattributes                          # Chuẩn hóa line-endings & file binary
+├── .gitignore                              # Loại trừ node_modules, dist, .env, cache
+├── .github/
+│   └── workflows/
+│       └── deploy-pages.yml                # CI/CD tự động build & deploy GitHub Pages
+├── data/                                   # Module dữ liệu, bóc tách & kiểm chứng (ETL)
+│   ├── raw/                                # Tài liệu nguồn (Giáo trình PDF, LSĐ.docx)
 │   ├── scripts/
-│   │   ├── extract_flashcards.py           # Bóc tách, sửa lỗi gõ & sinh Quiz/Match/Timeline
-│   │   └── validate_deck.py                # Kiểm định 100% độ phủ & schema dữ liệu
+│   │   ├── run_pipeline.py                 # Lệnh chạy trọn bộ 4 bước ETL + QA
+│   │   ├── extract_flashcards.py           # Bóc tách & chuẩn hóa LSĐ.docx -> study_data.json
+│   │   ├── enrich_citations.py             # Đối chiếu trích dẫn nguyên văn từ Giáo trình PDF
+│   │   ├── fact_check_pdf.py               # Kiểm tra chéo ngày tháng & dữ kiện theo PDF
+│   │   └── validate_deck.py                # Kiểm định 100% độ phủ, schema & đồng bộ web
 │   ├── processed/
-│   │   ├── study_data.json                 # Dữ liệu ôn tập hợp nhất đã chuẩn hóa
-│   │   └── extraction_report.json          # Báo cáo thống kê
+│   │   ├── study_data.json                 # Dữ liệu ôn tập hợp nhất đã kiểm chứng
+│   │   ├── extraction_report.json          # Thống kê bóc tách
+│   │   └── fact_check_report.json          # Báo cáo đối chiếu giáo trình
+│   ├── requirements.txt                    # Thư viện Python cho ETL (pypdf)
 │   └── README.md
-└── web/                                    # Mã nguồn Web App (React + TypeScript + Vite)
-    ├── public/data/study_data.json         # Bản đồng bộ từ data/processed/
-    ├── src/
-    │   ├── app/                            # App shell gọn nhẹ
-    │   ├── features/                       # quiz/, match/, study/, timeline/, deck/
-    │   ├── hooks/                          # useLocalStorage
-    │   ├── services/                       # deckService
-    │   ├── styles/                         # Pastel theme tokens & global CSS
-    │   ├── types/                          # Domain TypeScript types
-    │   └── utils/                          # Chuẩn hóa tiếng Việt & shuffle
-    └── README.md
+├── web/                                    # Module ứng dụng Web (React 19 + TypeScript + Vite)
+│   ├── public/data/study_data.json         # Bản đồng bộ tự động từ data/processed/
+│   ├── src/
+│   │   ├── app/                            # App shell & điều hướng
+│   │   ├── components/                     # SplashIntro, OnboardingGuide
+│   │   ├── features/                       # quiz/, match/, study/, timeline/, deck/
+│   │   ├── hooks/                          # useLocalStorage
+│   │   ├── services/                       # deckService
+│   │   ├── styles/                         # Pastel design tokens & global CSS
+│   │   ├── types/                          # Domain TypeScript types
+│   │   └── utils/                          # Chuẩn hóa tiếng Việt & shuffle
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── vite.config.ts
+│   └── README.md
+└── README.md
 ```
 
-## Chạy cục bộ (Localhost)
+## Hướng dẫn chạy cục bộ (Localhost)
 
+### 1. Chạy lại trọn bộ pipeline dữ liệu (khi cập nhật tài liệu)
 ```powershell
-# 1. Chạy lại bóc tách dữ liệu (khi cập nhật LSĐ.docx)
-python data/scripts/extract_flashcards.py
-python data/scripts/validate_deck.py
+pip install -r data/requirements.txt
+python data/scripts/run_pipeline.py
+```
 
-# 2. Chạy web localhost
+### 2. Chạy ứng dụng web localhost
+```powershell
 cd web
 npm install
 npm run dev

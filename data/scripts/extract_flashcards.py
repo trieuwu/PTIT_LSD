@@ -32,7 +32,8 @@ W = f"{{{W_NS}}}"
 NS = {"w": W_NS}
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SOURCE_DOCX = REPO_ROOT / "LSĐ.docx"
+RAW_DIR = REPO_ROOT / "data" / "raw"
+SOURCE_DOCX = RAW_DIR / "LSĐ.docx" if (RAW_DIR / "LSĐ.docx").exists() else REPO_ROOT / "LSĐ.docx"
 PROCESSED_DIR = REPO_ROOT / "data" / "processed"
 WEB_PUBLIC_DATA = REPO_ROOT / "web" / "public" / "data"
 

@@ -1,8 +1,8 @@
 import type { StudyData } from '../types/flashcard';
 
 export async function fetchStudyData(): Promise<StudyData> {
-  const url = `${import.meta.env.BASE_URL}data/study_data.json`;
-  const response = await fetch(url, { cache: 'no-cache' });
+  const url = `${import.meta.env.BASE_URL}data/study_data.json?t=${Date.now()}`;
+  const response = await fetch(url, { cache: 'no-store' });
   if (!response.ok) {
     throw new Error(`Không thể tải dữ liệu học tập (HTTP ${response.status})`);
   }

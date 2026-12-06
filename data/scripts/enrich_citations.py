@@ -23,12 +23,16 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-PDF_PATH = REPO_ROOT / "Giáo trình Lịch sử Đảng.pdf"
+RAW_DIR = REPO_ROOT / "data" / "raw"
+PDF_PATH = (
+    RAW_DIR / "Giáo trình Lịch sử Đảng.pdf"
+    if (RAW_DIR / "Giáo trình Lịch sử Đảng.pdf").exists()
+    else REPO_ROOT / "Giáo trình Lịch sử Đảng.pdf"
+)
+CACHE_DIR = REPO_ROOT / "data" / ".cache"
+CACHE_PAGES = CACHE_DIR / "textbook_pages.json"
 STUDY_DATA_PATH = REPO_ROOT / "data" / "processed" / "study_data.json"
 WEB_DATA_PATH = REPO_ROOT / "web" / "public" / "data" / "study_data.json"
-SCRATCH_PAGES = Path(
-    r"C:\Users\THTP\.gemini\antigravity-cli\brain\5360d6c9-8ccc-4ff6-adba-4673e962fc8c\scratch\textbook_pages.json"
-)
 
 CHAPTER_PAGE_RANGES: dict[str, tuple[int, int]] = {
     "ch1": (1, 60),
@@ -125,13 +129,15 @@ def split_sentences(page_text: str) -> list[str]:
 
 
 def load_textbook_sentences() -> list[dict[str, Any]]:
-    if SCRATCH_PAGES.exists():
-        pages = json.loads(SCRATCH_PAGES.read_text(encoding="utf-8"))
+    if CACHE_PAGES.exists():
+        pages = json.loads(CACHE_PAGES.read_text(encoding="utf-8"))
     else:
         from pypdf import PdfReader
 
         reader = PdfReader(str(PDF_PATH))
         pages = [{"page": i, "text": p.extract_text() or ""} for i, p in enumerate(reader.pages, 1)]
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        CACHE_PAGES.write_text(json.dumps(pages, ensure_ascii=False), encoding="utf-8")
 
     sentences: list[dict[str, Any]] = []
     for p in pages:

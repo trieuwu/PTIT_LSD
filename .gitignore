@@ -32,6 +32,9 @@ build/
 *.log
 npm-debug.log*
 
+# Data pipeline local cache
+data/.cache/
+
 # IDE / Editor
 .vscode/
 .idea/
