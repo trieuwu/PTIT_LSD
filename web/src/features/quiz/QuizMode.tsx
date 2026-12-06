@@ -1,4 +1,4 @@
-import { ArrowRight, Flame, RotateCcw, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, Flame, RotateCcw, Sparkles } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ChapterFilter, QuizQuestion } from '../../types/flashcard';
 import { shuffleArray } from '../../utils/textUtils';
@@ -27,6 +27,7 @@ export function QuizMode({ quizzes, chapterFilter }: QuizModeProps) {
   const [streak, setStreak] = useState(0);
   const [wrongIds, setWrongIds] = useState<string[]>([]);
   const [finished, setFinished] = useState(false);
+  const [showCitation, setShowCitation] = useState(false);
 
   const startRound = useCallback(
     (customList?: QuizQuestion[], sizeOverride?: number) => {
@@ -39,6 +40,7 @@ export function QuizMode({ quizzes, chapterFilter }: QuizModeProps) {
       setStreak(0);
       setWrongIds([]);
       setFinished(false);
+      setShowCitation(false);
     },
     [pool, roundSize]
   );
@@ -71,6 +73,7 @@ export function QuizMode({ quizzes, chapterFilter }: QuizModeProps) {
     } else {
       setIdx((i) => i + 1);
       setSelectedOpt(null);
+      setShowCitation(false);
     }
   }, [idx, questions.length]);
 
@@ -224,6 +227,28 @@ export function QuizMode({ quizzes, chapterFilter }: QuizModeProps) {
                     {selectedOpt === currentQ.correctIndex ? '✅ Chuẩn rồi! ' : '💡 Mẹo nhớ nhanh: '}
                   </strong>
                   {currentQ.explanation}
+
+                  {currentQ.citation && (
+                    <div style={{ marginTop: 10 }}>
+                      <button
+                        type="button"
+                        className="citation-toggle"
+                        onClick={() => setShowCitation((v) => !v)}
+                      >
+                        <BookOpen size={13} />
+                        {showCitation
+                          ? `Ẩn trích dẫn nguyên văn (Giáo trình tr.${currentQ.citation.page})`
+                          : `Xem trích dẫn nguyên văn (Giáo trình tr.${currentQ.citation.page})`}
+                      </button>
+
+                      {showCitation && (
+                        <blockquote className="citation-quote">
+                          “{currentQ.citation.quote}”
+                          <cite>— Giáo trình Lịch sử Đảng Cộng sản Việt Nam, tr.{currentQ.citation.page}</cite>
+                        </blockquote>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div style={{ marginTop: 16, display: 'flex', justifyContent: 'flex-end' }}>

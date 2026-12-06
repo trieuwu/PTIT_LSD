@@ -1,0 +1,26 @@
+{
+  "pdfPages": 222,
+  "totalCardsChecked": 368,
+  "totalQuizzesChecked": 63,
+  "unmatchedDatesCount": 2,
+  "unmatchedDates": [
+    {
+      "id": "lsd-032",
+      "date": "10/1917",
+      "context": "26. Thắng lợi Cách mạng Tháng Mười Nga 10/1917 làm biến đổi sâu sắc tình hình thế giới",
+      "closestPage": 15,
+      "closestSnippet": "15 Trong bối cảnh đó, thắng lợi của Cách mạng Tháng Mười Nga năm 1917 đã làm biến đổi sâu sắc tình hình thế giới. Thắng lợi của Cách mạng Tháng Mười Nga không chỉ có ý nghĩa to lớn đối với cuộc đấu tranh của giai cấp vô sản đối với các nước tư bản, mà còn"
+    },
+    {
+      "id": "lsd-051",
+      "date": "6-1911",
+      "context": "6-1911: Nguyễn Tất Thành ra đi tìm đường cứu nước",
+      "closestPage": 21,
+      "closestSnippet": "ân dân Việt Nam, với nhiệt huyết cứu nước, với nhãn quan chính trị sắc bén, vượt lên trên hạn chế của các bậc yêu nước đương thời, năm 1911, Nguyễn Tất Thành quyết định ra đi tìm đường cứu nước, giải phóng dân tộc. Qua trải nghiệm thực tế qua nhiều nước, Người đã nhận thức được rằng một cách rạch ròi: “dù màu da có khác nhau, trên đời này chỉ có hai giống ng"
+    }
+  ],
+  "lowMatchCardsCount": 0,
+  "lowMatchCards": [],
+  "lowConfidenceQuizzesCount": 0,
+  "lowConfidenceQuizzes": []
+}

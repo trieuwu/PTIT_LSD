@@ -1,8 +1,12 @@
-import { useEffect, useState } from 'react';
+import { HelpCircle } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { OnboardingGuide } from '../components/OnboardingGuide';
+import { SplashIntro } from '../components/SplashIntro';
 import { MatchGameMode } from '../features/match/MatchGameMode';
 import { QuizMode } from '../features/quiz/QuizMode';
 import { FlashcardMode } from '../features/study/FlashcardMode';
 import { TimelineMode } from '../features/timeline/TimelineMode';
+import { useLocalStorage } from '../hooks/useLocalStorage';
 import { fetchStudyData } from '../services/deckService';
 import type { ChapterFilter, StudyData, StudyTab } from '../types/flashcard';
 
@@ -19,11 +23,31 @@ export function App() {
   const [activeTab, setActiveTab] = useState<StudyTab>('quiz');
   const [chapterFilter, setChapterFilter] = useState<ChapterFilter>('all');
 
+  const [showSplash, setShowSplash] = useState(true);
+  const [hasSeenGuide, setHasSeenGuide] = useLocalStorage<boolean>('ptit_lsd_seen_guide_v1', false);
+  const [guideOpen, setGuideOpen] = useState(false);
+
   useEffect(() => {
     fetchStudyData()
       .then(setData)
       .catch((err) => setError(err instanceof Error ? err.message : 'Lỗi tải dữ liệu'));
   }, []);
+
+  const handleSplashFinish = useCallback(() => {
+    setShowSplash(false);
+    if (!hasSeenGuide) {
+      setGuideOpen(true);
+    }
+  }, [hasSeenGuide]);
+
+  const handleCloseGuide = useCallback(() => {
+    setGuideOpen(false);
+    setHasSeenGuide(true);
+  }, [setHasSeenGuide]);
+
+  if (showSplash) {
+    return <SplashIntro onFinish={handleSplashFinish} />;
+  }
 
   if (error) {
     return (
@@ -57,7 +81,7 @@ export function App() {
           </div>
           <div>
             <h1 className="brand-name">LSĐ PTIT</h1>
-            <span className="brand-tag">Ôn tập phản xạ nhanh</span>
+            <span className="brand-tag">by Hà Tiến Triệu (@trieuwu)</span>
           </div>
         </div>
 
@@ -73,6 +97,16 @@ export function App() {
               <span>{t.label}</span>
             </button>
           ))}
+          <button
+            type="button"
+            className="btn btn-soft btn-sm"
+            onClick={() => setGuideOpen(true)}
+            title="Xem hướng dẫn sử dụng & lộ trình ôn tập"
+            aria-label="Hướng dẫn sử dụng"
+          >
+            <HelpCircle size={15} />
+            Hướng dẫn
+          </button>
         </nav>
       </header>
 
@@ -113,8 +147,19 @@ export function App() {
       </main>
 
       <footer className="app-footer">
-        💛 {data.meta.attribution} • Chúc bạn ôn xuyên đêm đạt điểm A+ nhé! ✨
+        ✨ Web & chuẩn hóa dữ liệu bởi <strong>Hà Tiến Triệu</strong> (
+        <a
+          href="https://github.com/trieuwu"
+          target="_blank"
+          rel="noreferrer"
+          style={{ color: 'var(--pink-primary)', fontWeight: 800, textDecoration: 'none' }}
+        >
+          @trieuwu
+        </a>
+        ) • 💛 {data.meta.attribution}
       </footer>
+
+      {guideOpen && <OnboardingGuide onClose={handleCloseGuide} />}
     </div>
   );
 }

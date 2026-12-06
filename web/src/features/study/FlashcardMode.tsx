@@ -1,4 +1,4 @@
-import { Lightbulb, List, RotateCcw, Shuffle } from 'lucide-react';
+import { BookOpen, Lightbulb, List, RotateCcw, Shuffle } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import type { ChapterFilter, Flashcard } from '../../types/flashcard';
@@ -17,6 +17,7 @@ export function FlashcardMode({ cards, chapterFilter }: FlashcardModeProps) {
   const [queue, setQueue] = useState<Flashcard[]>([]);
   const [isFlipped, setIsFlipped] = useState(false);
   const [showHints, setShowHints] = useState(false);
+  const [showCitation, setShowCitation] = useState(false);
   const [listOpen, setListOpen] = useState(false);
   const [requeueToast, setRequeueToast] = useState(false);
 
@@ -37,6 +38,7 @@ export function FlashcardMode({ cards, chapterFilter }: FlashcardModeProps) {
       setQueue(doShuffle ? shuffleArray(base) : base);
       setIsFlipped(false);
       setShowHints(false);
+      setShowCitation(false);
     },
     [filteredPool, masteredIds]
   );
@@ -61,6 +63,7 @@ export function FlashcardMode({ cards, chapterFilter }: FlashcardModeProps) {
     });
     setIsFlipped(false);
     setShowHints(false);
+    setShowCitation(false);
     setRequeueToast(true);
     window.setTimeout(() => setRequeueToast(false), 1400);
   }, [currentCard, setMasteredIds]);
@@ -71,6 +74,7 @@ export function FlashcardMode({ cards, chapterFilter }: FlashcardModeProps) {
     setQueue((prev) => prev.slice(1));
     setIsFlipped(false);
     setShowHints(false);
+    setShowCitation(false);
   }, [currentCard, setMasteredIds]);
 
   // Keyboard shortcuts: Space flip, 1/ArrowLeft forgot, 2/ArrowRight remembered
@@ -235,6 +239,28 @@ export function FlashcardMode({ cards, chapterFilter }: FlashcardModeProps) {
                     </div>
                   ) : (
                     <p className="card-main-text">{currentCard.back}</p>
+                  )}
+
+                  {currentCard.citation && (
+                    <div style={{ marginTop: 14 }} onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        className="citation-toggle"
+                        onClick={() => setShowCitation((v) => !v)}
+                      >
+                        <BookOpen size={13} />
+                        {showCitation
+                          ? `Ẩn nguyên văn Giáo trình (tr.${currentCard.citation.page})`
+                          : `Trích dẫn nguyên văn Giáo trình (tr.${currentCard.citation.page})`}
+                      </button>
+
+                      {showCitation && (
+                        <blockquote className="citation-quote">
+                          “{currentCard.citation.quote}”
+                          <cite>— Giáo trình Lịch sử Đảng Cộng sản Việt Nam, tr.{currentCard.citation.page}</cite>
+                        </blockquote>
+                      )}
+                    </div>
                   )}
                 </>
               )}

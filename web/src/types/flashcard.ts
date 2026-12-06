@@ -11,6 +11,11 @@ export type CardType = 'cloze' | 'qa' | 'concept';
 export type ChapterFilter = 'all' | 'ch1' | 'ch2' | 'ch3';
 export type StudyTab = 'quiz' | 'match' | 'flashcard' | 'timeline';
 
+export interface TextbookCitation {
+  page: number;
+  quote: string;
+}
+
 export interface Flashcard {
   id: string;
   order: number;
@@ -25,6 +30,7 @@ export interface Flashcard {
   highlights: HighlightSpan[];
   hasYellowHighlight: boolean;
   sourceParagraphs: number[];
+  citation?: TextbookCitation;
 }
 
 export interface QuizQuestion {
@@ -35,6 +41,7 @@ export interface QuizQuestion {
   options: string[];
   correctIndex: number;
   explanation: string;
+  citation?: TextbookCitation;
 }
 
 export interface MatchPair {
