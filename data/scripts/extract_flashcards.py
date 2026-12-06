@@ -628,7 +628,7 @@ def build_flashcards(paragraphs: list[RawParagraph]) -> tuple[list[dict[str, Any
             covered.add(i)
             continue
 
-        if i == 25:
+        if i == 31:
             current_section = "Khái niệm văn kiện Đảng"
         elif i == 42:
             current_section = "Bối cảnh trước khi có Đảng"

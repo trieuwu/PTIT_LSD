@@ -59,7 +59,7 @@ QUIZ_CITATION_SPECS: dict[str, list[AnchorSpec]] = {
     "q-003": [(None, "Cùng với hai chức năng cơ bản của sử học là nhận thức và giáo dục", (4, 6), 2)],
     "q-004": [(None, "Năm 1942, trong tác phẩm Lịch sử nước ta", (4, 6), 2)],
     "q-005": [(None, "đều sử dụng hai phương pháp cơ bản: phương pháp lịch sử và phương pháp logic", (6, 9), 2)],
-    "q-006": [],  # Slide definition of Cương lĩnh chính trị
+    "q-006": [("Hệ thống 5 lần ban hành Cương lĩnh của Đảng", "Đảng đã đề ra Cương lĩnh chính trị đầu tiên (2-1930)", (2, 4), 2)],
     "q-007": [("Đại hội II (2/1951) thông qua Điều lệ mới", "Điều lệ mới của Đảng được Đại hội thông qua", (78, 80), 2)],
     "q-008": [(None, "ngày 1-9-1858, thực dân Pháp nổ súng xâm lược", (14, 17), 2)],
     "q-009": [(None, "Cuộc khai thác thuộc địa lần thứ nhất (1897-1914)", (15, 17), 2)],
@@ -166,8 +166,8 @@ QUIZ_CITATION_SPECS: dict[str, list[AnchorSpec]] = {
     ],
     "q-063": [(None, "Lần đầu tiên, tại Hội nghị Trung ương 4 (2-2007), Đảng ta ban hành Chiến lược biển Việt Nam", (157, 159), 2)],
     "q-064": [(None, "Tháng 3-1919, Quốc tế Cộng sản, do V.I.Lênin đứng đầu, được thành lập", (14, 16), 2)],
-    "q-065": [],  # Slide definition of Điều lệ Đảng
-    "q-066": [],  # External quote from Bản án chế độ thực dân Pháp (in LSĐ.docx)
+    "q-065": [("Quy định cốt lõi của Điều lệ Đảng", "Điều lệ mới của Đảng được Đại hội thông qua", (78, 80), 2), ("Nội dung quy định về đảng viên & nguyên tắc", "Điều lệ Đảng cũng nêu ra những quy định về đảng viên", (78, 80), 2)],
+    "q-066": [("Chính sách “ngu dân”, đầu độc bằng rượu cồn và thuốc phiện", "Về văn hoá-xã hội, thực dân Pháp thực hiện chính sách “ngu dân”", (15, 17), 2)],
     "q-067": [(None, "do địa vị kinh tế bấp bênh, thái độ hay dao động, thiếu kiên định, do đó tầng lớp tiểu tư sản", (16, 18), 2)],
     "q-068": [
         ("Hội nghị Thượng Hải (26/7/1936)", "Ngày 26-7-1936, Ban Chấp hành Trung ương Đảng họp Hội nghị tại Thượng Hải", (38, 40), 2),
@@ -191,6 +191,29 @@ QUIZ_CITATION_SPECS: dict[str, list[AnchorSpec]] = {
         ("Đổi mới phương thức lãnh đạo", "Hội nghị Trung ương 5 (7-2007) đã chủ trương tiếp tục đổi mới phương thức lãnh đạo", (161, 163), 2),
     ],
     "q-083": [(None, "Trung ương quyết định thành lập Ban Chỉ đạo Trung ương về phòng, chống tham nhũng", (180, 182), 2)],
+}
+
+
+# Direct textbook anchors for LSĐ.docx flashcards that use condensed shorthand
+CARD_CITATION_OVERRIDES: dict[str, tuple[str, tuple[int, int], int]] = {
+    "lsd-021": ("Hiệp định đình chỉ chiến sự ở Việt Nam vào ngày 21-7-1954", (83, 85), 2),
+    "lsd-022": ("Quá trình lãnh đạo, Đảng đề ra đường lối nhằm cụ thể hóa Cương lĩnh", (2, 4), 2),
+    "lsd-023": ("Đảng đã đề ra Cương lĩnh chính trị đầu tiên (2-1930)", (2, 4), 2),
+    "lsd-024": ("những mục tiêu chiến lược và sách lược cách mạng mà Đảng đề ra", (4, 6), 2),
+    "lsd-025": ("những mục tiêu chiến lược và sách lược cách mạng mà Đảng đề ra", (4, 6), 2),
+    "lsd-026": ("Điều lệ Đảng cũng nêu ra những quy định về đảng viên", (78, 80), 2),
+    "lsd-036": ("đến ngày 6-6-1884 với Hiệp ước Patơnốt", (14, 16), 2),
+    "lsd-037": ("Pháp thực hiện chính sách “chia để trị” nhằm phá vỡ khối đoàn kết", (14, 16), 2),
+    "lsd-038": ("Về văn hoá-xã hội, thực dân Pháp thực hiện chính sách “ngu dân”", (15, 17), 2),
+    "lsd-041": ("Giai cấp nông dân chiếm số lượng đông đảo nhất", (15, 17), 2),
+    "lsd-049": ("Phan Châu Trinh cho rằng “bất bạo động, bạo động tắc tử”", (18, 20), 2),
+    "lsd-052": ("Qua trải nghiệm thực tế qua nhiều nước, Người đã nhận thức được", (20, 22), 2),
+    "lsd-053": ("Năm 1917, thắng lợi của Cách mạng Tháng Mười Nga đã tác động mạnh mẽ", (20, 22), 2),
+    "lsd-060": ("Nguyễn Ái Quốc tích cực tố cáo, lên án bản chất áp bức, bóc lột, nô dịch", (21, 23), 2),
+    "lsd-077": ("Về phương diện kinh tế, Cương lĩnh xác định: Thủ tiêu hết các thứ quốc trái", (28, 30), 2),
+    "lsd-303": ("Thống nhất đất nước vừa là nguyện vọng thiết tha của nhân dân cả nước", (117, 119), 2),
+    "lsd-309": ("Tháng 3-1935, Đại hội đại biểu lần thứ nhất của Đảng họp ở Ma Cao", (36, 38), 2),
+    "lsd-318": ("Trong đó lấy nền tảng là giai cấp công, giai cấp nông và lao động trí óc", (78, 80), 2),
 }
 
 
@@ -446,6 +469,14 @@ def main() -> None:
     card_cited = 0
     for c in data["cards"]:
         c.pop("citation", None)
+        cid = c["id"]
+        if cid in CARD_CITATION_OVERRIDES:
+            anchor, p_range, num_s = CARD_CITATION_OVERRIDES[cid]
+            hit = find_passage_by_anchor(pages_struct, flat_sents, anchor, p_range, num_s)
+            if hit:
+                c["citation"] = hit
+                card_cited += 1
+            continue
         if c["section"] == "Khái niệm văn kiện Đảng":
             continue
         if c["section"] in ("Tổng hợp các kỳ Đại hội Đảng (I – VII)", "Hệ thống Mặt trận & Ôn nhanh tổng hợp"):

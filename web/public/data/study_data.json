@@ -3,13 +3,13 @@
     "title": "LSĐ PTIT • Ôn Tập Phản Xạ",
     "sourceFile": "LSĐ.docx",
     "attribution": "Bản quyền trí tuệ tài liệu gốc LSĐ.docx thuộc về chị Văn Thị Mai Linh - D23 CNTT PTIT - CLB Lập Trình PTIT",
-    "generatedAt": "2026-12-06T11:44:24.569998+00:00",
+    "generatedAt": "2026-12-06T11:57:43.379279+00:00",
     "totalCards": 368,
     "yellowHighlightCards": 200,
     "totalQuizzes": 83,
     "totalMatchPairs": 61,
-    "citedQuizzes": 80,
-    "citedCards": 341,
+    "citedQuizzes": 83,
+    "citedCards": 364,
     "textbookSource": "Giáo trình Lịch sử Đảng Cộng sản Việt Nam (222 trang)"
   },
   "chapters": [
@@ -500,7 +500,7 @@
       "order": 16,
       "chapterId": "ch1",
       "chapterCode": "Chương I",
-      "section": "Khái niệm văn kiện Đảng",
+      "section": "Phương pháp nghiên cứu",
       "type": "cloze",
       "front": "Phương pháp cụ thể: hai phương pháp cơ bản: phương pháp lịch sử và phương pháp logic. ngoài ra còn có phương pháp tổng kết thực tiễn lịch sử gắn liền với nghiên cứu lí luận và phương pháp so sánh",
       "back": "Phương pháp cụ thể: hai phương pháp cơ bản: phương pháp lịch sử và phương pháp logic. ngoài ra còn có phương pháp tổng kết thực tiễn lịch sử gắn liền với nghiên cứu lí luận và phương pháp so sánh",
@@ -517,14 +517,18 @@
       "hasYellowHighlight": true,
       "sourceParagraphs": [
         25
-      ]
+      ],
+      "citation": {
+        "page": 8,
+        "quote": "Cùng với hai phương pháp cơ bản là phương pháp lịch sử, phương pháp logic, nghiên cứu, học tập lịch sử Đảng Cộng sản Việt Nam cần coi trọng phương pháp tổng kết"
+      }
     },
     {
       "id": "lsd-017",
       "order": 17,
       "chapterId": "ch1",
       "chapterCode": "Chương I",
-      "section": "Khái niệm văn kiện Đảng",
+      "section": "Phương pháp nghiên cứu",
       "type": "cloze",
       "front": "Phương pháp lịch sử: Phương pháp lịch sử là các con đường, cách thức tìm hiểu và trình bày quá trình phát triển của các sự vật và hiện tượng nói chung, của lịch sử loài người nói riêng với đầy đủ tính cụ thể, sống động, quanh co của chúng. Phương pháp lịch sử đi sâu vào tính muôn vẻ của lịch sử để tìm ra cái đặc thù, cái cá biệt trong cái phổ biến",
       "back": "Phương pháp lịch sử: Phương pháp lịch sử là các con đường, cách thức tìm hiểu và trình bày quá trình phát triển của các sự vật và hiện tượng nói chung, của lịch sử loài người nói riêng với đầy đủ tính cụ thể, sống động, quanh co của chúng. Phương pháp lịch sử đi sâu vào tính muôn vẻ của lịch sử để tìm ra cái đặc thù, cái cá biệt trong cái phổ biến",
@@ -541,14 +545,18 @@
       "hasYellowHighlight": true,
       "sourceParagraphs": [
         26
-      ]
+      ],
+      "citation": {
+        "page": 7,
+        "quote": "Phương pháp lịch sử “Phương pháp lịch sử là các con đường, cách thức tìm hiểu và trình bày quá trình phát triển của các sự vật và hiện tượng nói chung, của lịch sử loài người nói riêng với đầy đủ tính cụ thể, sống động, quanh co của chúng”."
+      }
     },
     {
       "id": "lsd-018",
       "order": 18,
       "chapterId": "ch1",
       "chapterCode": "Chương I",
-      "section": "Khái niệm văn kiện Đảng",
+      "section": "Phương pháp nghiên cứu",
       "type": "cloze",
       "front": "Phương pháp logic: “Phương pháp logic là phương pháp nghiên cứu các hiện tượng lịch sử trong hình thức tổng quát, nhằm mục đích vạch ra bản chất, quy luật, khuynh hướng chung trong sự vận động của chúng",
       "back": "Phương pháp logic: “Phương pháp logic là phương pháp nghiên cứu các hiện tượng lịch sử trong hình thức tổng quát, nhằm mục đích vạch ra bản chất, quy luật, khuynh hướng chung trong sự vận động của chúng",
@@ -565,14 +573,18 @@
       "hasYellowHighlight": true,
       "sourceParagraphs": [
         27
-      ]
+      ],
+      "citation": {
+        "page": 8,
+        "quote": "Phương pháp logic “Phương pháp logic là phương pháp nghiên cứu các hiện tượng lịch sử trong hình thức tổng quát, nhằm mục đích vạch ra bản chất, quy luật, khuynh hướng chung trong sự vận động của chúng”. Phương pháp logic đi sâu tìm hiểu cái bản chất, cái phổ biến, cái lặp lại của các hiện tượng, các sự kiện, phân tích, so sánh, tổng hợp với tư duy khái quát để tìm ra bản chất các sự kiện, hiện tượng."
+      }
     },
     {
       "id": "lsd-019",
       "order": 19,
       "chapterId": "ch1",
       "chapterCode": "Chương I",
-      "section": "Khái niệm văn kiện Đảng",
+      "section": "Phương pháp nghiên cứu",
       "type": "cloze",
       "front": "Phương pháp tổng kết thực tiễn lịch sử gắn liền với nghiên cứu lí luận: làm rõ kinh nghiệm, bài học, quy luật phát triển và những vấn đề về nhận thức lý luận của cách mạng Việt Nam do Đảng lãnh đạo",
       "back": "Phương pháp tổng kết thực tiễn lịch sử gắn liền với nghiên cứu lí luận: làm rõ kinh nghiệm, bài học, quy luật phát triển và những vấn đề về nhận thức lý luận của cách mạng Việt Nam do Đảng lãnh đạo",
@@ -589,14 +601,18 @@
       "hasYellowHighlight": true,
       "sourceParagraphs": [
         28
-      ]
+      ],
+      "citation": {
+        "page": 9,
+        "quote": "thực tiễn lịch sử gắn với nghiên cứu lý luận để làm rõ kinh nghiệm, bài học, quy luật phát triển và những vấn đề về nhận thức lý luận của cách mạng Việt Nam do Đảng lãnh đạo. Chú trọng phương pháp so sánh, so sánh giữa các giai đoạn, thời kỳ lịch sử, so sánh các sự kiện, hiện tượng lịch sử, làm rõ các mối quan hệ, so sánh trong nước và thế giới.v.v."
+      }
     },
     {
       "id": "lsd-020",
       "order": 20,
       "chapterId": "ch1",
       "chapterCode": "Chương I",
-      "section": "Khái niệm văn kiện Đảng",
+      "section": "Phương pháp nghiên cứu",
       "type": "cloze",
       "front": "Phương pháp so sánh: so sánh giữa các giai đoạn, thời kỳ lịch sử, so sánh các sự kiện, hiện tượng lịch sử, làm rõ các mối quan hệ, so sánh trong nước và thế giới",
       "back": "Phương pháp so sánh: so sánh giữa các giai đoạn, thời kỳ lịch sử, so sánh các sự kiện, hiện tượng lịch sử, làm rõ các mối quan hệ, so sánh trong nước và thế giới",
@@ -613,14 +629,18 @@
       "hasYellowHighlight": true,
       "sourceParagraphs": [
         29
-      ]
+      ],
+      "citation": {
+        "page": 9,
+        "quote": "Chú trọng phương pháp so sánh, so sánh giữa các giai đoạn, thời kỳ lịch sử, so sánh các sự kiện, hiện tượng lịch sử, làm rõ các mối quan hệ, so sánh trong nước và thế giới.v.v. Phương pháp học tập của sinh viên, hết sức coi trọng nghe giảng trên lớp để nắm vững những nội dung cơ bản của từng bài giảng của giảng viên, và nội dung tổng thể của môn học."
+      }
     },
     {
       "id": "lsd-021",
       "order": 21,
       "chapterId": "ch1",
       "chapterCode": "Chương I",
-      "section": "Khái niệm văn kiện Đảng",
+      "section": "Phương pháp nghiên cứu",
       "type": "concept",
       "front": "Nội dung trọng tâm về: chiến thắng lịch sử Điện Biên Phủ (7-5-1954) và các nước ký kết Hiệp?",
       "back": "chiến thắng lịch sử Điện Biên Phủ (7-5-1954) và các nước ký kết Hiệp nghị Giơnevơ (21-7-1954)",
@@ -630,7 +650,11 @@
       "hasYellowHighlight": false,
       "sourceParagraphs": [
         30
-      ]
+      ],
+      "citation": {
+        "page": 84,
+        "quote": "Song so sánh lực lượng không thuận lợi cho cách mạng ba nước Đông Dương, nên ta đồng ý chấp nhận ký kết với Pháp bản Hiệp định đình chỉ chiến sự ở Việt Nam vào ngày 21-7-1954. Trong quá trình diễn ra Hội nghị Mỹ đã gây sức ép buộc Pháp chấp nhận đưa Ngô Đình Diệm về nước làm Thủ tướng trong chính quyền Bảo Đại nhằm xây dựng một chính quyền thân Mỹ thay thế chính quyền thân Pháp."
+      }
     },
     {
       "id": "lsd-022",
@@ -666,7 +690,11 @@
       "hasYellowHighlight": true,
       "sourceParagraphs": [
         31
-      ]
+      ],
+      "citation": {
+        "page": 3,
+        "quote": "Quá trình lãnh đạo, Đảng đề ra đường lối nhằm cụ thể hóa Cương lĩnh trên những vấn đề nổi bật ở mỗi thời kỳ lịch sử. Đường lối cách mạng giải phóng dân tộc."
+      }
     },
     {
       "id": "lsd-023",
@@ -720,7 +748,11 @@
       "hasYellowHighlight": true,
       "sourceParagraphs": [
         32
-      ]
+      ],
+      "citation": {
+        "page": 3,
+        "quote": "Đảng đã đề ra Cương lĩnh chính trị đầu tiên (2-1930); Luận cương chính trị (10- 1930); Chính cương của Đảng (2-1951) và Cương lĩnh xây dựng đất nước trong thời kỳ quá độ lên chủ nghĩa xã hội (6-1991) và bổ sung, phát triển năm 2011. Quá trình lãnh đạo, Đảng đề ra đường lối nhằm cụ thể hóa Cương lĩnh trên những vấn đề nổi bật ở mỗi thời kỳ lịch sử."
+      }
     },
     {
       "id": "lsd-024",
@@ -762,7 +794,11 @@
       "hasYellowHighlight": true,
       "sourceParagraphs": [
         33
-      ]
+      ],
+      "citation": {
+        "page": 5,
+        "quote": "Khoa học lịch sử Đảng có nhiệm vụ hàng đầu là khẳng định, chứng minh giá trị khoa học và hiện thực của những mục tiêu chiến lược và sách lược cách mạng mà Đảng đề ra trong Cương lĩnh, đường lối từ khi Đảng ra đời và suốt quá trình lãnh đạo cách mạng. Mục tiêu và con đường đó là sự kết hợp, thống nhất giữa thực tiễn lịch sử với nền tảng lý luận nhằm thúc đẩy tiến trình cách mạng, nhận thức và cải biến đất nước, xã hội theo con đường đúng đắn."
+      }
     },
     {
       "id": "lsd-025",
@@ -792,7 +828,11 @@
       "hasYellowHighlight": true,
       "sourceParagraphs": [
         34
-      ]
+      ],
+      "citation": {
+        "page": 5,
+        "quote": "Khoa học lịch sử Đảng có nhiệm vụ hàng đầu là khẳng định, chứng minh giá trị khoa học và hiện thực của những mục tiêu chiến lược và sách lược cách mạng mà Đảng đề ra trong Cương lĩnh, đường lối từ khi Đảng ra đời và suốt quá trình lãnh đạo cách mạng. Mục tiêu và con đường đó là sự kết hợp, thống nhất giữa thực tiễn lịch sử với nền tảng lý luận nhằm thúc đẩy tiến trình cách mạng, nhận thức và cải biến đất nước, xã hội theo con đường đúng đắn."
+      }
     },
     {
       "id": "lsd-026",
@@ -830,7 +870,11 @@
         35,
         36,
         37
-      ]
+      ],
+      "citation": {
+        "page": 79,
+        "quote": "Điều lệ Đảng cũng nêu ra những quy định về đảng viên, về nền tảng tư tưởng của Đảng, nguyên tắc hoạt động của Đảng Lao động Việt Nam và nhấn mạnh: “trong giai đoạn này quyền lợi của giai cấp công nhân và nhân dân lao động và của dân tộc là một. Chính vì Đảng Lao động Việt Nam là đảng của giai cấp công nhân và nhân dân lao động, cho nên nó phải là Đảng của dân tộc Việt Nam”."
+      }
     },
     {
       "id": "lsd-027",
@@ -1118,7 +1162,11 @@
       "hasYellowHighlight": true,
       "sourceParagraphs": [
         47
-      ]
+      ],
+      "citation": {
+        "page": 15,
+        "quote": "Trước hành động xâm lược của Pháp, Triều đình nhà Nguyễn từng bước thỏa hiệp (Hiệp ước 1862, 1874, 1883) và đến ngày 6-6-1884 với Hiệp ước Patơnốt (Patenotre) đã đầu hàng hoàn toàn thực dân Pháp, Việt Nam trở thành “một xứ thuộc địa, dân ta là vong quốc nô, Tổ quốc ta bị giày xéo dưới gót sắt của kẻ thù hung ác”. Tuy triều đình nhà Nguyễn đã đầu hàng thực dân Pháp, nhưng nhân dân Việt Nam vẫn không chịu khuất phục, thực dân Pháp dùng vũ lực để bình định, đàn áp sự nổi dậy của nhân dân."
+      }
     },
     {
       "id": "lsd-037",
@@ -1157,7 +1205,11 @@
         53,
         54,
         55
-      ]
+      ],
+      "citation": {
+        "page": 15,
+        "quote": "Pháp thực hiện chính sách “chia để trị” nhằm phá vỡ khối đoàn kết cộng đồng quốc gia dân tộc: chia ba kỳ (Bắc Kỳ, Trung Kỳ, Nam Kỳ) với các chế độ chính trị khác nhau nằm trong Liên bang Đông Dương thuộc Pháp (Union Indochinoise)2 được thành lập ngày 17-10-1887"
+      }
     },
     {
       "id": "lsd-038",
@@ -1181,7 +1233,11 @@
       "hasYellowHighlight": true,
       "sourceParagraphs": [
         56
-      ]
+      ],
+      "citation": {
+        "page": 16,
+        "quote": "Về văn hoá-xã hội, thực dân Pháp thực hiện chính sách “ngu dân” để dễ cai trị, lập nhà tù nhiều hơn trường học, đồng thời du nhập những giá trị phản văn hoá, duy trì tệ nạn xã hội vốn có của chế độ phong kiến và tạo nên nhiều tệ nạn xã hội mới, dùng rượu cồn và thuốc phiện để đầu độc các thế hệ người Việt Nam, ra sức tuyên truyền tư tưởng “khai hoá văn minh” của nước “Đại Pháp”… Chế độ áp bức về chính trị, bóc lột về kinh tế, nô dịch về văn hóa của thực dân Pháp đã làm biến đổi tình hình chính trị, kinh tế, xã hội Việt Nam."
+      }
     },
     {
       "id": "lsd-039",
@@ -1263,7 +1319,11 @@
       "hasYellowHighlight": true,
       "sourceParagraphs": [
         61
-      ]
+      ],
+      "citation": {
+        "page": 16,
+        "quote": "Giai cấp nông dân chiếm số lượng đông đảo nhất (khoảng hơn 90% dân số), đồng thời là một giai cấp bị phong kiến, thực dân bóc lột nặng nề nhất. Do vậy, ngoài mâu thuẫn giai cấp vốn có với giai cấp địa chủ, từ khi thực dân Pháp xâm lược, giai cấp nông dân còn có mâu thuẫn sâu sắc với thực dân xâm lược."
+      }
     },
     {
       "id": "lsd-042",
@@ -1551,7 +1611,11 @@
       "hasYellowHighlight": true,
       "sourceParagraphs": [
         76
-      ]
+      ],
+      "citation": {
+        "page": 19,
+        "quote": "Phan Châu Trinh cho rằng “bất bạo động, bạo động tắc tử”; phải “khai dân trí, chấn dân khí, hậu dân sinh”, phải bãi bỏ chế độ quân chủ, thực hiện dân quyền, khai thông dân trí, mở mang thực nghiệp. Để thực hiện được chủ trương ấy, Phan Châu Trinh đã đề nghị Nhà nước “bảo hộ” Pháp tiến hành cải cách."
+      }
     },
     {
       "id": "lsd-050",
@@ -1626,7 +1690,11 @@
       "hasYellowHighlight": false,
       "sourceParagraphs": [
         83
-      ]
+      ],
+      "citation": {
+        "page": 21,
+        "quote": "Qua trải nghiệm thực tế qua nhiều nước, Người đã nhận thức được rằng một cách rạch ròi: “dù màu da có khác nhau, trên đời này chỉ có hai giống người: giống người bóc lột và giống người bị bóc lột”, từ đó xác định rõ kẻ thù và lực lượng đồng minh của nhân dân các dân tộc bị áp bức. Năm 1917, thắng lợi của Cách mạng Tháng Mười Nga đã tác động mạnh mẽ tới nhận thức của Nguyễn Tất Thành-đây là cuộc “cách mạng đến nơi”."
+      }
     },
     {
       "id": "lsd-053",
@@ -1643,7 +1711,11 @@
       "hasYellowHighlight": false,
       "sourceParagraphs": [
         84
-      ]
+      ],
+      "citation": {
+        "page": 21,
+        "quote": "Năm 1917, thắng lợi của Cách mạng Tháng Mười Nga đã tác động mạnh mẽ tới nhận thức của Nguyễn Tất Thành-đây là cuộc “cách mạng đến nơi”. Người từ nước Anh trở lại nước Pháp và tham gia các hoạt động chính trị hướng về tìm hiểu con đường Cách mạng Tháng Mười Nga, về V.I.Lênin."
+      }
     },
     {
       "id": "lsd-054",
@@ -1800,7 +1872,11 @@
       "hasYellowHighlight": false,
       "sourceParagraphs": [
         91
-      ]
+      ],
+      "citation": {
+        "page": 22,
+        "quote": "Vừa nghiên cứu lý luận, vừa tham gia hoạt động thực tiễn trong phong trào cộng sản và công nhân quốc tế, dưới nhiều phương thức phong phú, Nguyễn Ái Quốc tích cực tố cáo, lên án bản chất áp bức, bóc lột, nô dịch của chủ nghĩa thực dân đối với nhân dân các nước thuộc địa và kêu gọi, thức tỉnh nhân dân bị áp bức đấu tranh giải phóng. Người chỉ rõ bản chất của chủ nghĩa thực dân, xác định chủ nghĩa thực dân là kẻ thù chung của các dân tộc thuộc địa, của giai cấp công nhân và nhân dân lao động trên thế giới."
+      }
     },
     {
       "id": "lsd-061",
@@ -2268,7 +2344,11 @@
       "hasYellowHighlight": false,
       "sourceParagraphs": [
         116
-      ]
+      ],
+      "citation": {
+        "page": 29,
+        "quote": "Về phương diện kinh tế, Cương lĩnh xác định: Thủ tiêu hết các thứ quốc trái; thâu hết sản nghiệp lớn (như công nghiệp, vận tải, ngân hàng, v.v.) của tư bản đế quốc chủ nghĩa Pháp để giao cho Chính phủ công nông binh quản lý; thâu hết ruộng đất của đế quốc chủ nghĩa làm của công chia cho dân cày nghèo; bỏ sưu thuế cho dân cày nghèo; mở mang công nghiệp và nông nghiệp; thi hành luật ngày làm tám giờ…"
+      }
     },
     {
       "id": "lsd-078",
@@ -8205,7 +8285,11 @@
       "hasYellowHighlight": false,
       "sourceParagraphs": [
         419
-      ]
+      ],
+      "citation": {
+        "page": 118,
+        "quote": "Thống nhất đất nước vừa là nguyện vọng thiết tha của nhân dân cả nước, vừa là quy luật khách quan của sự phát triển cách mạng Việt Nam, của lịch sử dân tộc Việt Nam. Cần xúc tiến việc thống nhất nước nhà một cách tích cực và khẩn trương."
+      }
     },
     {
       "id": "lsd-304",
@@ -8384,7 +8468,11 @@
       "hasYellowHighlight": true,
       "sourceParagraphs": [
         429
-      ]
+      ],
+      "citation": {
+        "page": 37,
+        "quote": "Tháng 3-1935, Đại hội đại biểu lần thứ nhất của Đảng họp ở Ma Cao (Trung Quốc), đề ra ba nhiệm vụ trước mắt: 1- Củng cố và phát triển Đảng, 2- Đẩy mạnh cuộc vận động tập hợp quần chúng, 3- Mở rộng tuyên truyền chống đế quốc, chống chiến tranh, ủng hộ Liên Xô và ủng hộ cách mạng Trung Quốc… Đại hội thông qua Nghị quyết chính trị, Điều lệ Đảng và các nghị quyết về vận động quần chúng."
+      }
     },
     {
       "id": "lsd-310",
@@ -8612,7 +8700,11 @@
       "hasYellowHighlight": false,
       "sourceParagraphs": [
         442
-      ]
+      ],
+      "citation": {
+        "page": 79,
+        "quote": "Trong đó lấy nền tảng là giai cấp công, giai cấp nông và lao động trí óc; giai cấp công nhân đóng vai trò là lực lượng lãnh đạo cách mạng Việt Nam. - Chính cương cũng nêu ra triển vọng phát triển của cách mạng Việt Nam nhất định sẽ tiến lên chủ nghĩa xã hội."
+      }
     },
     {
       "id": "lsd-319",
@@ -9929,7 +10021,13 @@
       ],
       "correctIndex": 0,
       "explanation": "Cương lĩnh chính trị là văn bản có giá trị cao nhất của Đảng, xác định mục tiêu, đường lối, nhiệm vụ và phương pháp cách mạng trong cả một giai đoạn lịch sử lâu dài. Đảng ta đã 5 lần ban hành Cương lĩnh hoặc văn bản mang tính cương lĩnh: 2/1930, 10/1930, 2/1951, 6/1991 và bổ sung phát triển năm 2011.",
-      "sourceNote": "Kiến thức từ bài giảng & tài liệu gốc LSĐ.docx (không in nguyên văn trong Giáo trình PDF)."
+      "citations": [
+        {
+          "page": 3,
+          "quote": "Đảng đã đề ra Cương lĩnh chính trị đầu tiên (2-1930); Luận cương chính trị (10- 1930); Chính cương của Đảng (2-1951) và Cương lĩnh xây dựng đất nước trong thời kỳ quá độ lên chủ nghĩa xã hội (6-1991) và bổ sung, phát triển năm 2011. Quá trình lãnh đạo, Đảng đề ra đường lối nhằm cụ thể hóa Cương lĩnh trên những vấn đề nổi bật ở mỗi thời kỳ lịch sử.",
+          "label": "Hệ thống 5 lần ban hành Cương lĩnh của Đảng"
+        }
+      ]
     },
     {
       "id": "q-007",
@@ -11210,7 +11308,18 @@
       ],
       "correctIndex": 2,
       "explanation": "Phân biệt 4 loại văn kiện hay gặp: Điều lệ Đảng quy định tôn chỉ, mục đích, nguyên tắc tổ chức bộ máy và quyền hạn/nghĩa vụ đảng viên; Cương lĩnh định hướng mục tiêu & đường lối cả giai đoạn; Chiến lược định hướng phát triển toàn cục các lĩnh vực; Chỉ thị dùng để chỉ đạo cấp dưới thực hiện nhiệm vụ cụ thể.",
-      "sourceNote": "Kiến thức từ bài giảng & tài liệu gốc LSĐ.docx (không in nguyên văn trong Giáo trình PDF)."
+      "citations": [
+        {
+          "page": 79,
+          "quote": "Điều lệ mới của Đảng được Đại hội thông qua có 13 chương, 71 điều, trong đó xác định rõ mục đích, tôn chỉ của Đảng là phấn đấu “để phát triển chế độ dân chủ nhân dân, tiến lên chủ nghĩa xã hội ở Việt Nam, để thực hiện tự do, hạnh phúc cho giai cấp công nhân, nhân dân lao động và tất cả các dân tộc đa số, thiểu số Việt Nam”. Điều lệ Đảng cũng nêu ra những quy định về đảng viên, về nền tảng tư tưởng của Đảng, nguyên tắc hoạt động của Đảng Lao động Việt Nam và nhấn mạnh: “trong giai đoạn này quyền lợi của giai cấp công nhân và nhân dân lao động và của dân tộc là một.",
+          "label": "Quy định cốt lõi của Điều lệ Đảng"
+        },
+        {
+          "page": 79,
+          "quote": "Điều lệ Đảng cũng nêu ra những quy định về đảng viên, về nền tảng tư tưởng của Đảng, nguyên tắc hoạt động của Đảng Lao động Việt Nam và nhấn mạnh: “trong giai đoạn này quyền lợi của giai cấp công nhân và nhân dân lao động và của dân tộc là một. Chính vì Đảng Lao động Việt Nam là đảng của giai cấp công nhân và nhân dân lao động, cho nên nó phải là Đảng của dân tộc Việt Nam”.",
+          "label": "Nội dung quy định về đảng viên & nguyên tắc"
+        }
+      ]
     },
     {
       "id": "q-066",
@@ -11225,7 +11334,13 @@
       ],
       "correctIndex": 1,
       "explanation": "Câu nói đanh thép này trích từ tác phẩm “Bản án chế độ thực dân Pháp” (xuất bản năm 1925 tại Pháp) của Nguyễn Ái Quốc, tố cáo chính sách văn hóa “ngu dân”, lập nhà tù và đại lý rượu, thuốc phiện nhiều hơn trường học để đầu độc và dễ bề cai trị nhân dân ta.",
-      "sourceNote": "Kiến thức từ bài giảng & tài liệu gốc LSĐ.docx (không in nguyên văn trong Giáo trình PDF)."
+      "citations": [
+        {
+          "page": 16,
+          "quote": "Về văn hoá-xã hội, thực dân Pháp thực hiện chính sách “ngu dân” để dễ cai trị, lập nhà tù nhiều hơn trường học, đồng thời du nhập những giá trị phản văn hoá, duy trì tệ nạn xã hội vốn có của chế độ phong kiến và tạo nên nhiều tệ nạn xã hội mới, dùng rượu cồn và thuốc phiện để đầu độc các thế hệ người Việt Nam, ra sức tuyên truyền tư tưởng “khai hoá văn minh” của nước “Đại Pháp”… Chế độ áp bức về chính trị, bóc lột về kinh tế, nô dịch về văn hóa của thực dân Pháp đã làm biến đổi tình hình chính trị, kinh tế, xã hội Việt Nam.",
+          "label": "Chính sách “ngu dân”, đầu độc bằng rượu cồn và thuốc phiện"
+        }
+      ]
     },
     {
       "id": "q-067",
