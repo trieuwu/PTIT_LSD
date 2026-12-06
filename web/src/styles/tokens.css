@@ -1,0 +1,58 @@
+:root {
+  /* Sunny Pastel Palette - Bright, Cute & Easy on the Eyes */
+  --bg-cream: #fffbf5;
+  --bg-soft: #fff4e8;
+  --bg-card: #ffffff;
+  --bg-card-back: #fffdf7;
+
+  /* Cute Accent Colors */
+  --pink-primary: #ff6b8b;
+  --pink-soft: #ffe5ec;
+  --pink-border: #ffc2d4;
+
+  --sun-primary: #ffae42;
+  --sun-soft: #fff4cc;
+  --sun-bright: #ffe66d;
+  --sun-border: #ffd166;
+
+  --mint-primary: #2ec4b6;
+  --mint-dark: #1b998b;
+  --mint-soft: #dff7f2;
+  --mint-border: #9ee5db;
+
+  --sky-primary: #4cc9f0;
+  --sky-dark: #219ebc;
+  --sky-soft: #e3f6fd;
+  --sky-border: #a5e1f7;
+
+  --lavender-primary: #9b72ff;
+  --lavender-soft: #f2ebff;
+  --lavender-border: #d8c6ff;
+
+  --coral-danger: #ff5964;
+  --coral-soft: #ffe8ea;
+
+  /* Ink / Text */
+  --ink-primary: #2d2638;
+  --ink-secondary: #5d536b;
+  --ink-muted: #8b8199;
+
+  /* Borders & Tactile Shadows */
+  --border-warm: #f1dfd0;
+  --shadow-chunky: 0 6px 0 #f0decb;
+  --shadow-chunky-pink: 0 5px 0 #e55273;
+  --shadow-chunky-mint: 0 5px 0 #1f9d90;
+  --shadow-chunky-sun: 0 5px 0 #e09124;
+  --shadow-chunky-sky: 0 5px 0 #269ec7;
+  --shadow-soft: 0 12px 30px rgba(255, 138, 165, 0.14);
+
+  /* Radii */
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+  --radius-pill: 9999px;
+
+  /* Typography */
+  --font-display: 'Nunito', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --font-body: 'Be Vietnam Pro', 'Nunito', system-ui, -apple-system, sans-serif;
+}

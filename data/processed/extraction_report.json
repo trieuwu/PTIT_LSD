@@ -1,0 +1,20 @@
+{
+  "sourceFile": "LSĐ.docx",
+  "totalNonEmptyParagraphs": 519,
+  "coveredParagraphs": 519,
+  "structuralHeaderParagraphs": 25,
+  "missingParagraphIndices": [],
+  "coveragePercent": 100.0,
+  "totalCards": 375,
+  "byChapter": {
+    "ch1": 140,
+    "ch2": 160,
+    "ch3": 75
+  },
+  "byType": {
+    "cloze": 162,
+    "qa": 72,
+    "concept": 141
+  },
+  "yellowCards": 199
+}
