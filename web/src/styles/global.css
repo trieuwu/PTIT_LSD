@@ -1032,8 +1032,30 @@ button {
   border-color: var(--sky-primary);
 }
 
+.citation-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.citation-label {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.78rem;
+  color: #0f6b8a;
+  margin-bottom: 4px;
+}
+
+.citation-source-note {
+  margin-top: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
 .citation-quote {
-  margin: 10px 0 0;
+  margin: 0;
   padding: 12px 14px;
   border-left: 4px solid var(--sky-primary);
   background: #f5fbff;

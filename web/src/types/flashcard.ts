@@ -13,6 +13,7 @@ export type StudyTab = 'quiz' | 'match' | 'flashcard' | 'timeline';
 
 export interface TextbookCitation {
   page: number;
+  label?: string;
   quote: string;
 }
 
@@ -41,7 +42,8 @@ export interface QuizQuestion {
   options: string[];
   correctIndex: number;
   explanation: string;
-  citation?: TextbookCitation;
+  citations?: TextbookCitation[];
+  sourceNote?: string;
 }
 
 export interface MatchPair {

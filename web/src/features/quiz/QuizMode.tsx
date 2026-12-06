@@ -224,12 +224,12 @@ export function QuizMode({ quizzes, chapterFilter }: QuizModeProps) {
               <>
                 <div className="quiz-explain">
                   <strong>
-                    {selectedOpt === currentQ.correctIndex ? '✅ Chuẩn rồi! ' : '💡 Mẹo nhớ nhanh: '}
+                    {selectedOpt === currentQ.correctIndex ? '✅ Chuẩn rồi! ' : '💡 Giải thích chi tiết: '}
                   </strong>
                   {currentQ.explanation}
 
-                  {currentQ.citation && (
-                    <div style={{ marginTop: 10 }}>
+                  {currentQ.citations && currentQ.citations.length > 0 && (
+                    <div style={{ marginTop: 12 }}>
                       <button
                         type="button"
                         className="citation-toggle"
@@ -237,16 +237,27 @@ export function QuizMode({ quizzes, chapterFilter }: QuizModeProps) {
                       >
                         <BookOpen size={13} />
                         {showCitation
-                          ? `Ẩn trích dẫn nguyên văn (Giáo trình tr.${currentQ.citation.page})`
-                          : `Xem trích dẫn nguyên văn (Giáo trình tr.${currentQ.citation.page})`}
+                          ? `Ẩn trích dẫn nguyên văn (Giáo trình ${Array.from(new Set(currentQ.citations.map((c) => `tr.${c.page}`))).join(', ')})`
+                          : `Xem trích dẫn nguyên văn (Giáo trình ${Array.from(new Set(currentQ.citations.map((c) => `tr.${c.page}`))).join(', ')})`}
                       </button>
 
                       {showCitation && (
-                        <blockquote className="citation-quote">
-                          “{currentQ.citation.quote}”
-                          <cite>— Giáo trình Lịch sử Đảng Cộng sản Việt Nam, tr.{currentQ.citation.page}</cite>
-                        </blockquote>
+                        <div className="citation-stack">
+                          {currentQ.citations.map((cit, cIdx) => (
+                            <blockquote key={cIdx} className="citation-quote">
+                              {cit.label && <div className="citation-label">{cit.label}</div>}
+                              “{cit.quote}”
+                              <cite>— Giáo trình Lịch sử Đảng Cộng sản Việt Nam, tr.{cit.page}</cite>
+                            </blockquote>
+                          ))}
+                        </div>
                       )}
+                    </div>
+                  )}
+
+                  {currentQ.sourceNote && (
+                    <div className="citation-source-note">
+                      📌 {currentQ.sourceNote}
                     </div>
                   )}
                 </div>
