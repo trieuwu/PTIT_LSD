@@ -779,6 +779,34 @@ button {
   opacity: 0;
 }
 
+.splash-overlay.is-clickable {
+  cursor: pointer;
+}
+
+.splash-tap-hint {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.96rem;
+  color: var(--pink-primary);
+  animation: pulseSoft 1.6s ease-in-out infinite;
+}
+
+.splash-tap-sub {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+@keyframes pulseSoft {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.98); }
+}
+
 .splash-card {
   width: min(540px, 100%);
   background: rgba(255, 255, 255, 0.94);
