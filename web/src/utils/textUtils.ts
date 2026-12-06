@@ -1,16 +1,3 @@
-/**
- * Vietnamese text normalization & tokenization utilities
- * used for diacritic-insensitive card search and textbook PDF fact-checking.
- */
-
-const VIETNAMESE_STOPWORDS = new Set([
-  'cua', 'va', 'la', 'cac', 'cho', 'trong', 'den', 'voi', 'mot', 'nhung',
-  'duoc', 'tu', 've', 'tai', 'nam', 'ngay', 'thang', 'nhu', 'nay', 'khi',
-  'da', 'se', 'dang', 'co', 'khong', 'bi', 'do', 'theo', 'tren', 'duoi',
-  'giua', 'sau', 'truoc', 'hay', 'hoac', 'nhung', 'ma', 'thi', 'de', 'lam',
-  'noi', 'dung', 'van', 'de', 'phai', 'can', 'ra', 'vao', 'len', 'xuong',
-]);
-
 export function normalizeVietnamese(input: string): string {
   return input
     .normalize('NFD')
@@ -23,17 +10,6 @@ export function normalizeVietnamese(input: string): string {
     .trim();
 }
 
-export function extractSignificantTokens(input: string): string[] {
-  const norm = normalizeVietnamese(input);
-  if (!norm) return [];
-  const rawTokens = norm.split(/\s+/);
-  const filtered = rawTokens.filter(
-    (t) => t.length >= 2 && !VIETNAMESE_STOPWORDS.has(t)
-  );
-  // Deduplicate while keeping order
-  return Array.from(new Set(filtered));
-}
-
 export function createWordHint(phrase: string): string {
   return phrase
     .split(/\s+/)
@@ -44,26 +20,11 @@ export function createWordHint(phrase: string): string {
     .join(' ');
 }
 
-export function escapeRegExp(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-export function buildCardAutoQuery(
-  highlights: { text: string; kind: string }[],
-  searchKeywords: string[],
-  sourceText: string
-): string {
-  // Prefer crisp dates/congresses or short yellow highlights
-  if (searchKeywords.length > 0) {
-    return searchKeywords[0];
+export function shuffleArray<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
   }
-  const firstYellow = highlights.find((h) => h.kind === 'yellow');
-  if (firstYellow) {
-    return firstYellow.text.split(/\s+/).slice(0, 6).join(' ');
-  }
-  return sourceText
-    .replace(/^\d+\.\s*/, '')
-    .split(/\s+/)
-    .slice(0, 6)
-    .join(' ');
+  return arr;
 }

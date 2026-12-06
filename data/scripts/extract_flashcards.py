@@ -1,26 +1,28 @@
 """
-ETL Pipeline: Extract structured flashcards from LSĐ.docx.
+ETL Pipeline v2: Extract, normalize, and enrich study datasets from LSĐ.docx.
 
-Design principles:
-- Zero-loss extraction: every non-empty paragraph in LSĐ.docx is tracked and
-  preserved verbatim (sourceParagraphs) so learners can double-check facts
-  against the official textbook PDF without distortion.
-- Smart yellow-highlight boundary repair: fixes accidental 1-char Word
-  highlighting slips (e.g., "của Đản" + "g" -> "của Đảng") while ignoring
-  accidental highlights on numbering/punctuation.
-- Clean classification into three study-friendly card types:
-  1. "cloze"   - Yellow-highlighted key phrases from the author.
-  2. "qa"      - Explicit Q&A pairs, definition/colon statements, or grouped lists.
-  3. "concept" - Historical events / factual statements with auto-generated prompt cues.
+Produces:
+- data/processed/study_data.json (synced to web/public/data/study_data.json)
+- data/processed/extraction_report.json
+
+Includes:
+1. Standardized & typo-cleaned flashcards covering 100% of LSĐ.docx content
+   (applying user-approved factual corrections & deduplication).
+2. High-precision 4-option multiple-choice quizzes with same-category distractors
+   (Congresses, Conferences, Fronts, Dates, Documents, Leaders, Strategies, Concepts).
+3. Crisp reflex Match Game pairs (by chapter + "Bộ Siêu Dễ Nhầm").
+4. Visual Timeline (1858 -> 2011) & 5 Exam Comparison Matrices.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
+import random
 import re
 import zipfile
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -38,21 +40,24 @@ CHAPTER_META = {
     "ch1": {
         "id": "ch1",
         "code": "Chương I",
-        "title": "Nhập môn & Đảng lãnh đạo đấu tranh giành chính quyền (1930–1945)",
-        "color": "#FF8FAB",
+        "shortTitle": "1930–1945",
+        "title": "Nhập môn & Giành chính quyền (1930–1945)",
+        "color": "#FF7AA2",
         "emoji": "🌱",
     },
     "ch2": {
         "id": "ch2",
         "code": "Chương II",
-        "title": "Đảng lãnh đạo hai cuộc kháng chiến (1945–1975)",
+        "shortTitle": "1945–1975",
+        "title": "Kháng chiến chống Pháp & Mỹ (1945–1975)",
         "color": "#FFB703",
         "emoji": "🔥",
     },
     "ch3": {
         "id": "ch3",
         "code": "Chương III",
-        "title": "Xây dựng CNXH, Đổi mới & Tổng hợp các kỳ Đại hội (1975–nay)",
+        "shortTitle": "1975–nay",
+        "title": "Xây dựng CNXH, Đổi mới & Các kỳ Đại hội",
         "color": "#4CC9F0",
         "emoji": "🚀",
     },
@@ -63,20 +68,13 @@ CHAPTER_META = {
 class Run:
     text: str
     highlight: str | None = None
-    bold: bool = False
-    italic: bool = False
-    color: str | None = None
 
 
 @dataclass
 class RawParagraph:
-    index: int  # 0-based index among non-empty paragraphs
-    xml_index: int
+    index: int
     text: str
     runs: list[Run]
-    num_id: str | None = None
-    ilvl: str | None = None
-    style: str | None = None
 
 
 @dataclass
@@ -84,42 +82,155 @@ class Span:
     start: int
     end: int
     text: str
-    kind: str = "yellow"  # yellow | red
+    kind: str = "yellow"
 
 
 def is_word_char(ch: str) -> bool:
     return ch.isalnum() or ch == "_"
 
 
-def normalize_spaces(text: str) -> str:
-    return re.sub(r"[ \t]+", " ", text).strip()
+# ---------------------------------------------------------------------------
+# 1. Text Normalization (fixing hand-typed typos while keeping highlight spans)
+# ---------------------------------------------------------------------------
 
+TYPO_REPLACEMENTS: list[tuple[str, str]] = [
+    # Broken dates (space instead of / or -)
+    (r"\(10 1930\)", "(10/1930)"),
+    (r"\(12 1920\)", "(12/1920)"),
+    (r"\b18-11 1930\b", "18/11/1930"),
+    (r"\b23-9 1945\b", "23/9/1945"),
+    (r"\b2-3 1946\b", "2/3/1946"),
+    (r"\b1-10 1949\b", "1/10/1949"),
+    (r"\b18-1 1950\b", "18/1/1950"),
+    (r"\(2 1950\)", "(2/1950)"),
+    (r"\bTháng 11 1953\b", "Tháng 11/1953"),
+    (r"\b23-9 1969\b", "23/9/1969"),
+    (r"\bngày16-8-1945\b", "ngày 16/8/1945"),
+    (r"\b1919\s*-\s*1924\b", "1919–1929"),  # User-approved fix (A1)
+    (r"\b7\s*-\s*1920\b", "7/1920"),
+    (r"\b6-4\s*-1975\b", "6/4/1975"),
+    (r"\btháng 2-\s*1930\b", "tháng 2/1930"),
+    (r"\b1\s*-\s*2008\b", "1/2008"),
+    # Clear hand-typing typos & abbreviations
+    (r"\blịc sử\b", "lịch sử"),
+    (r"\bsxpk\b", "sản xuất phong kiến"),
+    (r"\blàm tay sau\b", "làm tay sai"),
+    (r"\blong thương\b", "lòng thương"),
+    (r"\bđọc lâp\b", "độc lập"),
+    (r"\bđộng lựuc\b", "động lực"),
+    (r"\bdường lối\b", "đường lối"),
+    (r"\btiền tiền tư bản\b", "tiền tư bản"),
+    (r"\bnhađanh\b", "nhanh"),
+    (r"\bvùng rùng núi\b", "vùng rừng núi"),
+    (r"\bnông thôn rùng núi\b", "nông thôn rừng núi"),
+    (r"\bdấu tranh của ta\b", "đấu tranh của ta"),
+    (r"\bở Pais\b", "ở Paris"),
+    (r"\bxã hộiđa\b", "xã hội"),
+    (r"\bđường lối đổi mới của Đản$", "đường lối đổi mới của Đảng"),
+    (r"\bkhẳng định thắng lợi củ$", "khẳng định thắng lợi to lớn của nhân dân ta"),
+    (r"^y 27 đến ngày 31-3-1982$", "Từ ngày 27 đến ngày 31/3/1982"),
+    (r"\bHộii nghị\b", "Hội nghị"),
+    (r"\bđồng chí Trường Chinh làm tbt\b", "đồng chí Trường Chinh làm Tổng Bí thư"),
+    (r"\blàm TBT\b", "làm Tổng Bí thư"),
+    (r"\blàm Tổng BT\b", "làm Tổng Bí thư"),
+    (r"\blàm tbt\b", "làm Tổng Bí thư"),
+    (r"\bVNam\b", "Việt Nam"),
+    (r"\bMẶt trận\b", "Mặt trận"),
+    (r"\bHÀ Nội\b", "Hà Nội"),
+    (r"\bNGô Đình Diệm\b", "Ngô Đình Diệm"),
+    (r"\btiến hình xâm lược\b", "tiến hành xâm lược"),
+    (r"\bĐảng xã hội Phap\b", "Đảng Xã hội Pháp"),
+    (r"\bhội nghị vecxay\b", "Hội nghị Vécxây"),
+    (r"\bchủ nghĩa Mác-Lênin\b", "chủ nghĩa Mác–Lênin"),
+    (r"\bchủ nghĩa Mác Lênin\b", "chủ nghĩa Mác–Lênin"),
+    (r"\bhội nghi trung ương\b", "Hội nghị Trung ương"),
+    (r"\bViệt Nam Dân Chủ Cộng hòa\b", "Việt Nam Dân chủ Cộng hòa"),
+    (r"\bCộng hoà\b", "Cộng hòa"),
+    (r"\bkhởi nghĩa vũ tranh\b", "khởi nghĩa vũ trang"),
+    (r"\bnhiệm vụ nhiệm vụ\b", "nhiệm vụ"),
+    (r"\bcủa của báo cáo\b", "của báo cáo"),
+    (r"\bdân dân tộc\b", "dân tộc"),
+    (r"\bhình các thức\b", "các hình thức"),
+    (r"\bchỉ có vỏn vẹn 10 trường học$", "chỉ có vỏn vẹn 10 trường học”."),
+    (r"đại biểu di dự", "đại biểu đi dự"),
+    (r"Phải lấy nguồn nội lực của dân tộc, phát huy nguồn sức mạnh vật chất, tinh thần Phải lấy nguồn nội lực của dân tộc, phát huy nguồn sức mạnh vật chất, tinh thần",
+     "Phải lấy nguồn nội lực của dân tộc, phát huy nguồn sức mạnh vật chất và tinh thần"),
+    (r"cách mạng Việt Nam\.Báo cáo", "cách mạng Việt Nam. Báo cáo"),
+    (r"sức mạnh của Mỹ”và", "sức mạnh của Mỹ” và"),
+    (r"những bộ phần bị chèn ép", "một bộ phận bị chèn ép"),
+    (r"một bộ phần bị chèn ép", "một bộ phận bị chèn ép"),
+    (r"\bko\b", "không"),
+    (r"\bđc\b", "được"),
+    (r"\bpp\b", "phương pháp"),
+    (r"\bPp\b", "Phương pháp"),
+    (r"\bCM T8\b", "Cách mạng Tháng Tám"),
+    (r"\bCMVN\b", "Cách mạng Việt Nam"),
+    (r"\bCM T10\b", "Cách mạng Tháng Mười"),
+    (r"\bNAQ\b", "Nguyễn Ái Quốc"),
+    (r"\bHCM\b", "Hồ Chí Minh"),
+    (r"\bQT Cộng sản\b", "Quốc tế Cộng sản"),
+    (r"\bgiơ ne vơ\b", "Giơnevơ"),
+    (r"\bGeneve\b", "Giơnevơ"),
+    (r"\bcn đế quốc\b", "chủ nghĩa đế quốc"),
+    (r"\bcnxh\b", "chủ nghĩa xã hội"),
+    (r"\bMĩ\b", "Mỹ"),
+]
+
+
+def clean_prose(text: str) -> str:
+    out = text
+    for pattern, repl in TYPO_REPLACEMENTS:
+        out = re.sub(pattern, repl, out)
+    # Normalize spaces around punctuation
+    out = re.sub(r"[ \t]+", " ", out)
+    out = re.sub(r"\s+([,.;:?!])", r"\1", out)
+    out = re.sub(r"([,;])([^\s\"”\d])", r"\1 \2", out)
+    return out.strip()
+
+
+def clean_text_and_remap_spans(text: str, spans: list[Span]) -> tuple[str, list[Span]]:
+    """Apply typo normalization while cleanly preserving highlight spans."""
+    # Clean individual highlight texts and locate them inside cleaned full text
+    cleaned_full = clean_prose(text)
+    new_spans: list[Span] = []
+    search_from = 0
+
+    for sp in spans:
+        cleaned_seg = clean_prose(sp.text).strip(" ,.;:=>“”\"'()")
+        if len(cleaned_seg) < 2 or re.fullmatch(r"[\d.\s=>:-]+", cleaned_seg):
+            continue
+        pos = cleaned_full.find(cleaned_seg, search_from)
+        if pos == -1:
+            pos = cleaned_full.lower().find(cleaned_seg.lower(), search_from)
+        if pos == -1:
+            pos = cleaned_full.lower().find(cleaned_seg.lower())
+        if pos == -1:
+            continue
+        end = pos + len(cleaned_seg)
+        # Ensure whole word boundaries
+        while pos > 0 and is_word_char(cleaned_full[pos - 1]) and is_word_char(cleaned_full[pos]):
+            pos -= 1
+        while end < len(cleaned_full) and is_word_char(cleaned_full[end - 1]) and is_word_char(cleaned_full[end]):
+            end += 1
+        if new_spans and pos < new_spans[-1].end:
+            continue
+        new_spans.append(Span(start=pos, end=end, text=cleaned_full[pos:end], kind=sp.kind))
+        search_from = end
+
+    return cleaned_full, new_spans
+
+
+# ---------------------------------------------------------------------------
+# 2. Read LSĐ.docx XML
+# ---------------------------------------------------------------------------
 
 def read_docx_paragraphs(docx_path: Path) -> list[RawParagraph]:
     with zipfile.ZipFile(docx_path) as zf:
         root = ET.fromstring(zf.read("word/document.xml"))
 
     paragraphs: list[RawParagraph] = []
-    non_empty_idx = 0
-
-    for xml_idx, p in enumerate(root.findall(".//w:p", NS)):
-        ppr = p.find("w:pPr", NS)
-        num_id = None
-        ilvl = None
-        pstyle = None
-        if ppr is not None:
-            st = ppr.find("w:pStyle", NS)
-            if st is not None:
-                pstyle = st.attrib.get(W + "val")
-            numpr = ppr.find("w:numPr", NS)
-            if numpr is not None:
-                ni = numpr.find("w:numId", NS)
-                il = numpr.find("w:ilvl", NS)
-                if ni is not None:
-                    num_id = ni.attrib.get(W + "val")
-                if il is not None:
-                    ilvl = il.attrib.get(W + "val")
-
+    idx = 0
+    for p in root.findall(".//w:p", NS):
         runs: list[Run] = []
         for r in p.findall(".//w:r", NS):
             txt = "".join(t.text or "" for t in r.findall("w:t", NS))
@@ -127,52 +238,22 @@ def read_docx_paragraphs(docx_path: Path) -> list[RawParagraph]:
                 continue
             rpr = r.find("w:rPr", NS)
             hl = None
-            bold = False
-            italic = False
-            color = None
             if rpr is not None:
                 h_el = rpr.find("w:highlight", NS)
                 if h_el is not None:
                     val = h_el.attrib.get(W + "val")
                     if val in ("yellow", "red"):
                         hl = val
-                b_el = rpr.find("w:b", NS)
-                if b_el is not None:
-                    bold = b_el.attrib.get(W + "val") not in ("0", "false")
-                i_el = rpr.find("w:i", NS)
-                if i_el is not None:
-                    italic = i_el.attrib.get(W + "val") not in ("0", "false")
-                c_el = rpr.find("w:color", NS)
-                if c_el is not None:
-                    color = c_el.attrib.get(W + "val")
-            runs.append(Run(text=txt, highlight=hl, bold=bold, italic=italic, color=color))
-
-        full_text = "".join(r.text for r in runs).strip()
-        if not full_text:
+            runs.append(Run(text=txt, highlight=hl))
+        full = "".join(r.text for r in runs).strip()
+        if not full:
             continue
-
-        paragraphs.append(
-            RawParagraph(
-                index=non_empty_idx,
-                xml_index=xml_idx,
-                text=full_text,
-                runs=runs,
-                num_id=num_id,
-                ilvl=ilvl,
-                style=pstyle,
-            )
-        )
-        non_empty_idx += 1
-
+        paragraphs.append(RawParagraph(index=idx, text=full, runs=runs))
+        idx += 1
     return paragraphs
 
 
-def extract_clean_text_and_spans(runs: list[Run], strip_prefix: str | None = None) -> tuple[str, list[Span]]:
-    """
-    Build cleaned text and exact character offsets of yellow/red highlights,
-    repaired to whole Vietnamese word boundaries.
-    """
-    # Build raw text and character-level highlight array
+def extract_raw_spans(runs: list[Run], strip_prefix: str | None = None) -> tuple[str, list[Span]]:
     chars: list[str] = []
     tags: list[str | None] = []
     for r in runs:
@@ -181,13 +262,7 @@ def extract_clean_text_and_spans(runs: list[Run], strip_prefix: str | None = Non
             tags.append(r.highlight)
 
     raw_text = "".join(chars)
-
-    # Optionally strip leading chapter marker (e.g., "Chương I" glued to "1.")
-    start_trim = 0
-    if strip_prefix and raw_text.startswith(strip_prefix):
-        start_trim = len(strip_prefix)
-
-    # Trim leading/trailing whitespace while tracking indices
+    start_trim = len(strip_prefix) if strip_prefix and raw_text.startswith(strip_prefix) else 0
     while start_trim < len(raw_text) and raw_text[start_trim].isspace():
         start_trim += 1
     end_trim = len(raw_text)
@@ -197,25 +272,22 @@ def extract_clean_text_and_spans(runs: list[Run], strip_prefix: str | None = Non
     chars = chars[start_trim:end_trim]
     tags = tags[start_trim:end_trim]
 
-    # Collapse repeated internal spaces while preserving tags
     norm_chars: list[str] = []
     norm_tags: list[str | None] = []
-    prev_space = False
+    prev_sp = False
     for ch, tg in zip(chars, tags):
         if ch in (" ", "\t", "\xa0"):
-            if prev_space:
+            if prev_sp:
                 continue
             norm_chars.append(" ")
             norm_tags.append(tg)
-            prev_space = True
+            prev_sp = True
         else:
             norm_chars.append(ch)
             norm_tags.append(tg)
-            prev_space = False
+            prev_sp = False
 
     text = "".join(norm_chars)
-
-    # Group contiguous spans of the same highlight kind
     raw_spans: list[Span] = []
     i = 0
     n = len(text)
@@ -230,7 +302,6 @@ def extract_clean_text_and_spans(runs: list[Run], strip_prefix: str | None = Non
         raw_spans.append(Span(start=i, end=j, text=text[i:j], kind=tg))
         i = j
 
-    # Merge yellow spans separated only by whitespace/punctuation (<= 2 chars)
     merged: list[Span] = []
     for sp in raw_spans:
         if (
@@ -239,140 +310,60 @@ def extract_clean_text_and_spans(runs: list[Run], strip_prefix: str | None = Non
             and sp.start - merged[-1].end <= 2
             and all(not is_word_char(c) for c in text[merged[-1].end : sp.start])
         ):
-            merged[-1] = Span(
-                start=merged[-1].start,
-                end=sp.end,
-                text=text[merged[-1].start : sp.end],
-                kind=sp.kind,
-            )
+            merged[-1] = Span(merged[-1].start, sp.end, text[merged[-1].start : sp.end], sp.kind)
         else:
             merged.append(sp)
 
-    # Repair word boundaries & filter out degenerate highlights (pure numbers/symbols)
     cleaned: list[Span] = []
     for sp in merged:
         s, e = sp.start, sp.end
-        # Trim leading/trailing whitespace and stray punctuation
         while s < e and text[s] in " \t,.;:=>“”\"'()":
             s += 1
         while e > s and text[e - 1] in " \t,.;:=>“”\"'()":
             e -= 1
         if s >= e:
             continue
-
-        # Expand left if we sliced in the middle of a word
         while s > 0 and is_word_char(text[s - 1]) and is_word_char(text[s]):
             s -= 1
-        # Expand right if we sliced in the middle of a word
         while e < n and is_word_char(text[e - 1]) and is_word_char(text[e]):
             e += 1
-
         seg = text[s:e].strip()
-        # Ignore lone numbering like "5" or "5." or arrows or single non-meaningful char
         if not seg or re.fullmatch(r"[\d.\s=>:-]+", seg) or len(seg) < 2:
             continue
-        # Ignore pure list number prefixes like "5." or "12."
-        if re.fullmatch(r"\d+\.?", seg):
-            continue
-
-        # Avoid overlapping with previous cleaned span
         if cleaned and s <= cleaned[-1].end:
             prev = cleaned[-1]
             if prev.kind == sp.kind:
-                ns_end = max(prev.end, e)
-                cleaned[-1] = Span(start=prev.start, end=ns_end, text=text[prev.start : ns_end], kind=prev.kind)
+                ne = max(prev.end, e)
+                cleaned[-1] = Span(prev.start, ne, text[prev.start : ne], prev.kind)
                 continue
             s = prev.end
             if s >= e:
                 continue
             seg = text[s:e].strip()
+        cleaned.append(Span(s, e, seg, sp.kind))
 
-        cleaned.append(Span(start=s, end=e, text=seg, kind=sp.kind))
-
-    return text, cleaned
-
-
-def extract_search_keywords(text: str, spans: list[Span], section: str) -> list[str]:
-    """Generate high-signal search keywords for quick textbook PDF fact-checking."""
-    keywords: list[str] = []
-
-    def add_kw(kw: str) -> None:
-        k = normalize_spaces(kw.replace("\n", " ")).strip(".,;:()\"“”'?!=> ")
-        if len(k) < 3:
-            return
-        if len(k) > 48:
-            words = k.split()
-            k = " ".join(words[:6])
-        if k.lower() not in {x.lower() for x in keywords}:
-            keywords.append(k)
-
-    # 1. Yellow highlight snippets (short & sharp)
-    for sp in spans:
-        if sp.kind == "yellow":
-            add_kw(sp.text)
-            if len(keywords) >= 2:
-                break
-
-    # 2. Historical dates / years / congresses / conferences (stop cleanly at punctuation/newline/colon)
-    date_matches = re.findall(
-        r"(?:\d{1,2}[-/]\d{1,2}[-/]\d{4}|\d{1,2}[-/]\d{4}|Đại hội\s+[^\n.,;:?!=>()]{2,28}|Hội nghị\s+[^\n.,;:?!=>()]{2,30}|Chiến dịch\s+[^\n.,;:?!=>()]{2,24}|Hiệp định\s+[^\n.,;:?!=>()]{2,24}|Cương lĩnh\s+[^\n.,;:?!=>()]{2,24}|Luận cương\s+[^\n.,;:?!=>()]{2,24})",
-        text,
-        flags=re.IGNORECASE,
-    )
-    for m in date_matches:
-        # Trim at word boundary if trailing word looks truncated
-        m_clean = m.strip()
-        if m_clean.lower().endswith(" nào"):
-            continue
-        add_kw(m_clean)
-        if len(keywords) >= 4:
-            break
-
-    # 3. Quoted phrases (often exact textbook quotes!)
-    quotes = re.findall(r"[“\"]([^”\"]{6,60})[”\"]", text)
-    for q in quotes:
-        add_kw(q)
-        if len(keywords) >= 5:
-            break
-
-    # 4. Fallback: clean first phrase of text or section
-    if not keywords:
-        cleaned = re.sub(r"^\d+\.\s*", "", text)
-        add_kw(cleaned)
-    if len(keywords) < 2 and section:
-        sec_clean = re.sub(r"^\d+\.\s*", "", section)
-        add_kw(sec_clean)
-
-    return keywords[:5]
+    return clean_text_and_remap_spans(text, cleaned)
 
 
-def generate_prompt_for_non_cloze(text: str, section: str) -> tuple[str, str, str]:
-    """
-    Create (card_type, front_prompt, back_answer) for paragraphs without yellow highlights.
-    Always keeps back_answer faithful to the original text.
-    """
+def generate_front_prompt(text: str, section: str) -> tuple[str, str, str]:
     cleaned = re.sub(r"^\d+\.\s*", "", text).strip()
 
-    # Case A: "Topic => Explanation"
     if "=>" in cleaned:
-        parts = cleaned.split("=>", 1)
-        left = parts[0].strip(" :.-")
-        right = parts[1].strip(" :.-")
+        left, right = cleaned.split("=>", 1)
+        left = left.strip(" :.-")
+        right = right.strip(" :.-")
         if len(left) >= 4 and len(right) >= 2:
             left_cap = left[0].upper() + left[1:]
-            return ("qa", f"{left_cap} — Nội dung / đáp án là gì?", cleaned)
+            return ("qa", f"{left_cap} — Nội dung / ý nghĩa là gì?", cleaned)
 
-    # Case B: "Concept: Definition" where left side is concise
-    colon_match = re.match(r"^([^:]{4,75}):\s*(.+)$", cleaned)
+    colon_match = re.match(r"^([^:]{4,80}):\s*(.+)$", cleaned)
     if colon_match:
         left = colon_match.group(1).strip()
         right = colon_match.group(2).strip()
-        # Avoid splitting if left is a quote or long sentence
         if len(right) >= 4 and not left.startswith("“"):
             left_cap = left[0].upper() + left[1:]
             return ("qa", f"{left_cap}?", cleaned)
 
-    # Case C: Starts with a date/period (e.g. "Ngày 6-1-1946, ...", "Tháng 5-1945, ...", "Năm 1943, ...")
     date_prefix = re.match(
         r"^((?:Ngày|Từ ngày|Đêm|Sáng|Cuối|Đầu|Giữa|Tháng|Năm|Sau)\s+[^,;]{3,42})[,:]\s*(.+)$",
         cleaned,
@@ -380,34 +371,211 @@ def generate_prompt_for_non_cloze(text: str, section: str) -> tuple[str, str, st
     )
     if date_prefix:
         when = date_prefix.group(1).strip()
-        return ("concept", f"Sự kiện lịch sử gắn với mốc: {when}?", cleaned)
+        return ("concept", f"Sự kiện gắn với mốc: {when}?", cleaned)
 
-    # Case D: Named historical event / document / conference
     entity_match = re.match(
-        r"^((?:Đại hội|Hội nghị|Chiến thắng|Chiến dịch|Cương lĩnh|Luận cương|Chính cương|Nghị quyết|Chỉ thị|Lời kêu gọi|Hiệp định|Hiệp ước|Quốc hội|Mặt trận|Đảng Cộng sản|Cách mạng Tháng Tám)[^,.;:]{2,55})",
+        r"^((?:Đại hội|Hội nghị|Chiến thắng|Chiến dịch|Cương lĩnh|Luận cương|Chính cương|Nghị quyết|Chỉ thị|Lời kêu gọi|Hiệp định|Hiệp ước|Quốc hội|Mặt trận|Đảng Cộng sản|Cách mạng Tháng Tám)[^,.;:]{2,58})",
         cleaned,
         flags=re.IGNORECASE,
     )
     if entity_match:
         subject = entity_match.group(1).strip()
         if len(subject) < len(cleaned) - 8:
-            return ("concept", f"Trình bày nội dung trọng tâm về: {subject}", cleaned)
+            return ("concept", f"Nội dung trọng tâm về: {subject}?", cleaned)
 
-    # Case E: Fallback with section cue
     short_hint = " ".join(cleaned.split()[:7])
-    cue = f"[{section}] " if section else ""
-    return ("concept", f"{cue}Nhớ lại nội dung: “{short_hint}...”", cleaned)
+    return ("concept", f"[{section}] Nhớ lại: “{short_hint}…”", cleaned)
 
 
-def build_deck(paragraphs: list[RawParagraph]) -> tuple[dict[str, Any], dict[str, Any]]:
+# ---------------------------------------------------------------------------
+# 3. Build Standardized Flashcards (with User-Approved Factual Corrections)
+# ---------------------------------------------------------------------------
+
+def build_flashcards(paragraphs: list[RawParagraph]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     cards: list[dict[str, Any]] = []
-    structural_paragraphs: list[dict[str, Any]] = []
-    covered_indices: set[int] = set()
+    covered: set[int] = set()
 
     current_chapter = "ch1"
     current_section = "Nhập môn Khoa học Lịch sử Đảng"
 
-    # Helper to create and register a card
+    cleaned_items: list[tuple[RawParagraph, str, list[Span]]] = []
+    for p in paragraphs:
+        strip_prefix = "Chương I" if p.index == 0 and p.text.startswith("Chương I1.") else None
+        txt, spans = extract_raw_spans(p.runs, strip_prefix=strip_prefix)
+        cleaned_items.append((p, txt, spans))
+
+    # Apply user-approved paragraph-level corrections cleanly
+    # 1. Paragraph 287: Fix misattributed ĐCS Đông Dương name change (Hội nghị TW 1 10/1930, NOT Đại hội I 3/1935)
+    p287_txt = (
+        "Tiến trình đổi tên Đảng: 2/1930 (thành lập) là Đảng Cộng sản Việt Nam → "
+        "10/1930 (Hội nghị TW lần thứ nhất) đổi tên thành Đảng Cộng sản Đông Dương → "
+        "2/1951 (Đại hội II) tách đảng, lấy tên Đảng Lao động Việt Nam → "
+        "12/1976 (Đại hội IV) đổi lại thành Đảng Cộng sản Việt Nam."
+    )
+    cleaned_items[287] = (
+        cleaned_items[287][0],
+        p287_txt,
+        [
+            Span(p287_txt.index("Hội nghị TW lần thứ nhất"), p287_txt.index("Hội nghị TW lần thứ nhất") + len("Hội nghị TW lần thứ nhất"), "Hội nghị TW lần thứ nhất", "yellow"),
+            Span(p287_txt.index("Đảng Cộng sản Đông Dương"), p287_txt.index("Đảng Cộng sản Đông Dương") + len("Đảng Cộng sản Đông Dương"), "Đảng Cộng sản Đông Dương", "yellow"),
+            Span(p287_txt.index("Đảng Lao động Việt Nam"), p287_txt.index("Đảng Lao động Việt Nam") + len("Đảng Lao động Việt Nam"), "Đảng Lao động Việt Nam", "yellow"),
+        ],
+    )
+
+    # 2. Paragraph 434: Fix Đại hội I (3/1935) summary -> phục hồi hệ thống tổ chức Đảng
+    p434_txt = (
+        "Đại hội I (3/1935, Ma Cao – Trung Quốc): Đánh dấu sự phục hồi hệ thống tổ chức của Đảng, "
+        "bầu Lê Hồng Phong làm Tổng Bí thư (lúc này Đảng vẫn mang tên Đảng Cộng sản Đông Dương đã đổi từ Hội nghị TW 10/1930)."
+    )
+    cleaned_items[434] = (
+        cleaned_items[434][0],
+        p434_txt,
+        [
+            Span(p434_txt.index("phục hồi hệ thống tổ chức của Đảng"), p434_txt.index("phục hồi hệ thống tổ chức của Đảng") + len("phục hồi hệ thống tổ chức của Đảng"), "phục hồi hệ thống tổ chức của Đảng", "yellow"),
+            Span(p434_txt.index("Lê Hồng Phong"), p434_txt.index("Lê Hồng Phong") + len("Lê Hồng Phong"), "Lê Hồng Phong", "yellow"),
+        ],
+    )
+
+    # 3. Paragraph 504: Clarify Hội nghị TW 6 khóa IV (8/1979)
+    p504_txt = "Hội nghị Trung ương 6 khóa IV (8/1979): bước đột phá thứ nhất trong quá trình tìm tòi đổi mới kinh tế của Đảng"
+    cleaned_items[504] = (cleaned_items[504][0], p504_txt, [])
+
+    # 4. Paragraph 513: Keep concise as approved (A4)
+    p513_txt = "Nghị quyết 10 Bộ Chính trị khóa VI (4/1988 — Khoán 10): đổi mới quản lý kinh tế nông nghiệp"
+    cleaned_items[513] = (cleaned_items[513][0], p513_txt, [])
+
+    # 5. Paragraph 516: Keep concise & memorable (A5 - no heavy -NQ/TW codes)
+    p516_txt = "Nghị quyết Chiến lược biển Việt Nam (Hội nghị TW 4 khóa X, 2007) => Nghị quyết số 09"
+    cleaned_items[516] = (cleaned_items[516][0], p516_txt, [])
+
+    # 6. Paragraph 517-518: Fix to Hội nghị TW 3 khóa X (8/2006) as approved
+    p518_txt = "Hội nghị Trung ương 3 khóa X (8/2006)"
+    cleaned_items[518] = (cleaned_items[518][0], p518_txt, [])
+
+    # Structural header indices + deduplicated misplaced indices (user-approved A3)
+    # - 228: misplaced 1957 Ngo Dinh Diem line (already properly at 346)
+    # - 481-484: duplicate Tan Trao 8/1945 lines in Ch3 (merged into Ch1's 192-195 below!)
+    skip_structural = {
+        218, 219, 321, 330, 333, 342, 356, 359, 362, 374, 416,
+        110, 112, 121, 126, 128, 131, 152, 197, 69, 70, 73, 81, 98, 23,
+        228,  # duplicate of 346 (approved A3)
+        481, 482, 483, 484,  # merged into 192-193 in Ch1 (approved A3)
+    }
+
+    # Grouped list cards
+    grouped_lists: dict[int, tuple[str, list[int]]] = {
+        11: ("Chức năng của khoa học Lịch sử Đảng là gì?", [11, 12, 13, 14, 15]),
+        17: ("Các nhiệm vụ của khoa học Lịch sử Đảng là gì?", [17, 18, 19, 20, 21]),
+        48: ("Chính sách cai trị của thực dân Pháp tại Việt Nam (Chính trị, Kinh tế, Văn hóa)?", [48, 49, 50, 51, 52, 53, 54, 55]),
+        65: ("Hai mâu thuẫn cơ bản trong xã hội Việt Nam thuộc địa nửa phong kiến là gì?", [65, 66, 67, 68]),
+        199: ("Tại sao Cách mạng Tháng Tám là cuộc cách mạng giải phóng dân tộc điển hình?", [199, 200, 201, 202, 203, 204, 205]),
+        206: ("Ý nghĩa lịch sử của Cách mạng Tháng Tám năm 1945?", [206, 207, 208, 209, 210]),
+        211: ("Các bài học kinh nghiệm của Cách mạng Tháng Tám năm 1945?", [211, 212, 213, 214, 215, 216, 217]),
+        # Grouped concise Đại hội economic milestones from end of file (user-approved A4)
+        511: ("Tổng hợp nhanh trọng tâm kinh tế các kỳ Đại hội IV, V, khóa VI, IX, X?", [511, 512, 513, 514, 515]),
+    }
+
+    explicit_merges: dict[int, tuple[str | None, list[int]]] = {
+        0: (None, [0, 1]),
+        35: (None, [35, 36, 37]),
+        57: (None, [57, 58, 59]),
+        74: (None, [74, 75]),
+        77: (None, [77, 78, 79, 80]),
+        99: ("Các tổ chức cộng sản ra đời năm 1929 từ những tổ chức tiền thân nào?", [99, 100]),
+        104: (None, [104, 105]),
+        106: (None, [106, 107, 108, 109]),
+        129: (None, [129, 130]),
+        138: (None, [138, 139]),
+        147: (None, [147, 148, 149]),
+        155: (None, [155, 156]),
+        157: (None, [157, 158, 159]),
+        161: (None, [161, 162, 163]),
+        167: (None, [167, 168]),
+        169: (None, [169, 170]),
+        171: (None, [171, 172, 173]),
+        186: (None, [186, 187]),
+        # Merge Tan Trao's 2 extra yellow details from 482 into Ch1's 192-193 (approved A3!)
+        192: (None, [192, 193, 482]),
+        194: (None, [194, 195]),
+        231: (None, [231, 232, 233]),
+        248: (None, [248, 249]),
+        267: (None, [267, 268]),
+        280: (None, [280, 281, 282]),
+        283: (None, [283, 284, 285, 286]),
+        295: (None, [295, 296]),
+        298: (None, [298, 299]),
+        308: (None, [308, 309]),
+        311: (None, [311, 312]),
+        315: (None, [315, 316]),
+        317: (None, [317, 318]),
+        319: (None, [319, 320]),
+        353: (None, [353, 354]),
+        375: (None, [375, 376, 377]),
+        384: (None, [384, 385]),
+        386: (None, [386, 387]),
+        396: (None, [396, 397]),
+        400: (None, [400, 401, 402]),
+        404: (None, [404, 405]),
+        413: (None, [413, 414, 415]),
+        421: (None, [421, 422, 423]),
+        425: (None, [425, 426, 427]),
+        430: (None, [430, 431, 432, 433]),
+        435: (None, [435, 436]),
+        444: (None, [444, 445, 446]),
+        452: (None, [452, 453, 454, 455]),
+        457: (None, [457, 458, 459]),
+        467: (None, [467, 468, 469]),
+        474: (None, [474, 475]),
+        494: (None, [494, 495]),
+        498: ("Hội nghị toàn xứ Đảng bộ Nam Kỳ (25/10/1945) đã quyết định điều gì?", [498, 499]),
+        500: ("Sách lược ngoại giao của Đảng và Chính phủ từ tháng 9/1945 đến trước tháng 3/1946 là gì?", [500, 501]),
+        502: ("Một trong những nội dung của bản Hiệp định sơ bộ (6/3/1946) là gì?", [502, 503]),
+        504: ("Ba bước đột phá trong quá trình tìm tòi đổi mới kinh tế của Đảng (1979–1986) là những hội nghị nào?", [504, 505, 506]),
+        507: ('Đại hội lần thứ mấy của Đảng đưa ra mục tiêu đối ngoại: "Việt Nam là bạn, đối tác tin cậy và thành viên có trách nhiệm trong cộng đồng quốc tế..."?', [507, 508]),
+        509: ('Đại hội Đảng nào đưa ra phương châm đối ngoại: "Việt Nam sẵn sàng là bạn, là đối tác tin cậy của các nước trong cộng đồng quốc tế..."?', [509, 510]),
+        517: ('Nghị quyết "Tăng cường sự lãnh đạo của Đảng đối với công tác phòng, chống tham nhũng, lãng phí" được ban hành tại hội nghị nào?', [517, 518]),
+    }
+
+    consumed: set[int] = set()
+    for grp in [v[1] for v in grouped_lists.values()] + [v[1] for v in explicit_merges.values()]:
+        consumed.update(grp[1:])
+
+    def combine_indices(indices: list[int]) -> tuple[str, list[Span], list[str]]:
+        combined_text = ""
+        combined_spans: list[Span] = []
+        lines: list[str] = []
+        for k, idx in enumerate(indices):
+            _, txt, spans = cleaned_items[idx]
+            # Avoid duplicate sentence when merging 193 + 482 (keep only the extra Khẩu hiệu & 3 nguyên tắc)
+            if idx == 482 and 193 in indices:
+                marker = "Khẩu hiệu đấu tranh"
+                mpos = txt.find(marker)
+                if mpos != -1:
+                    sub_txt = txt[mpos:]
+                    sub_spans = [
+                        Span(s.start - mpos, s.end - mpos, s.text, s.kind)
+                        for s in spans
+                        if s.start >= mpos
+                    ]
+                    txt, spans = sub_txt, sub_spans
+
+            lines.append(txt)
+            if k == 0:
+                offset = 0
+                combined_text = txt
+            elif indices in ([295, 296], [161, 162, 163]):
+                sep = " "
+                offset = len(combined_text) + 1
+                combined_text += sep + txt
+            else:
+                sep = "\n"
+                offset = len(combined_text) + 1
+                combined_text += sep + txt
+
+            for sp in spans:
+                combined_spans.append(Span(sp.start + offset, sp.end + offset, sp.text, sp.kind))
+        return combined_text, combined_spans, lines
+
     def push_card(
         *,
         chapter_id: str,
@@ -418,25 +586,13 @@ def build_deck(paragraphs: list[RawParagraph]) -> tuple[dict[str, Any], dict[str
         source_text: str,
         spans: list[Span],
         source_indices: list[int],
-        tags: list[str] | None = None,
         bullets: list[str] | None = None,
     ) -> None:
-        card_num = len(cards) + 1
-        yellow_highlights = [
-            {"start": s.start, "end": s.end, "text": s.text, "kind": s.kind}
-            for s in spans
-        ]
-        keywords = extract_search_keywords(source_text, spans, section)
-        card_tags = list(tags or [])
-        if any(s.kind == "yellow" for s in spans) and "bôi-vàng" not in card_tags:
-            card_tags.append("bôi-vàng")
-        if any(s.kind == "red" for s in spans) and "bôi-đỏ" not in card_tags:
-            card_tags.append("bôi-đỏ")
-
+        num = len(cards) + 1
         cards.append(
             {
-                "id": f"lsd-{card_num:03d}",
-                "order": card_num,
+                "id": f"lsd-{num:03d}",
+                "order": num,
                 "chapterId": chapter_id,
                 "chapterCode": CHAPTER_META[chapter_id]["code"],
                 "section": section,
@@ -445,248 +601,88 @@ def build_deck(paragraphs: list[RawParagraph]) -> tuple[dict[str, Any], dict[str
                 "back": back,
                 "sourceText": source_text,
                 "bullets": bullets or [],
-                "highlights": yellow_highlights,
+                "highlights": [
+                    {"start": s.start, "end": s.end, "text": s.text, "kind": s.kind}
+                    for s in spans
+                ],
                 "hasYellowHighlight": any(s.kind == "yellow" for s in spans),
-                "searchKeywords": keywords,
-                "tags": card_tags,
                 "sourceParagraphs": source_indices,
             }
         )
-        covered_indices.update(source_indices)
+        covered.update(source_indices)
 
-    # Pre-clean all paragraphs
-    cleaned_items: list[tuple[RawParagraph, str, list[Span]]] = []
-    for p in paragraphs:
-        strip_prefix = "Chương I" if p.index == 0 and p.text.startswith("Chương I1.") else None
-        txt, spans = extract_clean_text_and_spans(p.runs, strip_prefix=strip_prefix)
-        cleaned_items.append((p, txt, spans))
-
-    # Pure structural header patterns (update chapter/section without making an empty card)
-    section_only_indices = {
-        218,  # Chương II.
-        219,  # Tình hình Việt Nam sau Cách mạng Tháng Tám
-        321,  # Kinh nghiệm của Đảng về lãnh đạo kháng chiến
-        330,  # Sau hiệp định giơ ne vơ:
-        333,  # Miền Bắc:
-        342,  # Ở miền Nam, từ năm 1954,
-        356,  # Miền bắc
-        359,  # Về đường lối chung của cách mạng Việt Nam:
-        362,  # Về vị trí, vai trò, nhiệm vụ cụ thể
-        374,  # Ở miền Nam, từ năm 1961
-        416,  # chương 3
-        110,  # 38. Nội dung cơ bản của Cương lĩnh chính trị đầu tiên của Đảng
-        112,  # Nội dung:
-        121,  # 39. Ý nghĩa lịch sử của việc thành lập Đảng Cộng Sản
-        126,  # 40. Lãnh đạo quá trình đấu tranh giành chính quyền 1930-1945
-        128,  # Luận cương chính trị của Đảng Cộng sản Đông Dương, tháng 10-1930
-        131,  # Nội dung luận cương chính trị Tháng 10
-        152,  # 41. Phong trào dân chủ 1936-1939
-        197,  # 42. Tính chất, ý nghĩa của CM T8
-        69,   # 35. Các phong trào yêu nước trước khi có Đảng
-        70,   # Khuynh hướng phong kiến:
-        73,   # Khuynh hướng dân chủ tư sản:
-        81,   # 36. Nguyễn Ái Quốc chuẩn bị điều kiện để thành lập Đảng
-        98,   # 37. Các tổ chức cộng sản ra đời:
-        23,   # 14. Phương pháp nghiên cứu
-    }
-
-    # Grouped list sections: heading index -> list of child indices that belong together as 1 cohesive card
-    grouped_lists: dict[int, tuple[str, list[int]]] = {
-        11: ("Chức năng của khoa học Lịch sử Đảng là gì?", [11, 12, 13, 14, 15]),
-        17: ("Các nhiệm vụ của khoa học Lịch sử Đảng là gì?", [17, 18, 19, 20, 21]),
-        48: ("Chính sách cai trị của thực dân Pháp tại Việt Nam (Chính trị, Kinh tế, Văn hóa)?", [48, 49, 50, 51, 52, 53, 54, 55]),
-        65: ("Hai mâu thuẫn cơ bản trong xã hội Việt Nam thuộc địa nửa phong kiến là gì?", [65, 66, 67, 68]),
-        199: ("Tại sao nói Cách mạng Tháng Tám là một cuộc cách mạng giải phóng dân tộc điển hình?", [199, 200, 201, 202, 203, 204, 205]),
-        206: ("Ý nghĩa lịch sử của Cách mạng Tháng Tám năm 1945?", [206, 207, 208, 209, 210]),
-        211: ("Các bài học kinh nghiệm của Cách mạng Tháng Tám năm 1945?", [211, 212, 213, 214, 215, 216, 217]),
-    }
-
-    # Explicit multi-paragraph merges (continuations, split sentences, explicit Q&A pairs)
-    explicit_merges: dict[int, tuple[str | None, list[int]]] = {
-        0: (None, [0, 1]),          # "1. Lịch sử Đảng => ..." + "hay nghiên cứu..."
-        35: (None, [35, 36, 37]),   # Điều lệ Đảng + đầu tiên 1930 + chính thức 2/1951
-        57: (None, [57, 58, 59]),   # VN thuộc địa nửa PK + cơ cấu giai cấp thay đổi
-        74: (None, [74, 75]),       # Phong trào Đông Du + 1912 Quang phục hội
-        77: (None, [77, 78, 79, 80]), # VN Quốc Dân Đảng + Yên Bái + nguyên nhân thất bại
-        99: ("Các tổ chức cộng sản ra đời từ những tổ chức tiền thân nào?", [99, 100]),
-        104: (None, [104, 105]),    # Tân Việt -> Đông Dương CS Liên đoàn
-        106: (None, [106, 107, 108, 109]),  # Hội nghị hợp nhất + các văn kiện + 24-2-1930
-        129: (None, [129, 130]),    # Hội nghị TW 1 (10/1930) + bầu Trần Phú
-        138: (None, [138, 139]),    # 18-11-1930 Hội phản đế Đồng minh + ý nghĩa
-        147: (None, [147, 148, 149]),  # Đại hội I Ma Cao + Lê Hồng Phong TBT
-        155: (None, [155, 156]),    # Mặt trận nhân dân Pháp -> Chính phủ Mặt trận ND Pháp
-        157: (None, [157, 158, 159]),  # Hội nghị Thượng Hải 26-7-1936 + nhiệm vụ + hình thức đấu tranh
-        161: (None, [161, 162, 163]),  # Cuốn Vấn đề dân cày (1938) bị ngắt dòng
-        167: (None, [167, 168]),    # Hội nghị TW 11/1939 tại Bà Điểm
-        169: (None, [169, 170]),    # Hội nghị 11/1940 + nhận xét so với 1939
-        171: (None, [171, 172, 173]),  # Hội nghị TW 8 (5/1941) + bầu Trường Chinh
-        186: (None, [186, 187]),    # Chỉ thị Nhật-Pháp bắn nhau 12-3-1945 + kẻ thù duy nhất
-        192: (None, [192, 193]),    # Hội nghị toàn quốc Tân Trào 14-15/8/1945
-        194: (None, [194, 195]),    # Đại hội quốc dân Tân Trào 16-8-1945
-        231: (None, [231, 232, 233]),  # Chỉ thị Kháng chiến kiến quốc 25-11-1945
-        248: (None, [248, 249]),    # Hiệp ước Trùng Khánh 28-2-1946 + nhận xét
-        267: (None, [267, 268]),    # Thu Đông 1947 + nhiệm vụ quân sự
-        280: (None, [280, 281, 282]),  # Kế hoạch Rơve + Chiến dịch Biên giới Thu Đông 1950
-        283: (None, [283, 284, 285, 286, 287]),  # Đại hội II (2/1951) bối cảnh & đổi tên Đảng
-        295: (None, [295, 296]),    # Câu bị ngắt giữa chữ "thân" / "sĩ"
-        298: (None, [298, 299]),    # Đại hội II bầu HCM & Trường Chinh
-        308: (None, [308, 309]),    # Tập đoàn cứ điểm ĐBP + chủ trương Đông Xuân 53-54
-        311: (None, [311, 312]),    # Phong trào quần chúng chi viện ĐBP
-        315: (None, [315, 316]),    # Hội nghị Giơnevơ + ký 21-7-1954
-        317: (None, [317, 318]),    # Mỹ ép Pháp đưa Ngô Đình Diệm
-        319: (None, [319, 320]),    # Tuyên bố cuối cùng Giơnevơ + ý nghĩa pháp lý
-        353: (None, [353, 354]),    # Mặt trận DTGPMNVN 20-12-1960
-        375: (None, [375, 376, 377]),  # Chiến tranh đặc biệt + công thức
-        384: (None, [384, 385]),    # Hội nghị TW 9 (12-1963)
-        386: (None, [386, 387]),    # Chiến tranh cục bộ
-        396: (None, [396, 397]),    # Tết Mậu Thân 1968 + đàm phán Paris
-        400: (None, [400, 401, 402]),  # Phá hoại miền Bắc lần 2 + ĐBP trên không
-        404: (None, [404, 405]),    # Việt Nam hóa chiến tranh
-        413: (None, [413, 414, 415]),  # Đại hội IV khẳng định thắng lợi chống Mỹ
-        421: (None, [421, 422, 423]),  # Đại hội IV thời gian, địa điểm, Lê Duẩn TBT
-        425: (None, [425, 426, 427]),  # Tổng kết chống Mỹ -> Đại hội toàn thắng
-        430: (None, [430, 431, 432, 433]),  # Đại hội V thời gian, bối cảnh, bầu Lê Duẩn
-        435: (None, [435, 436]),    # Tóm tắt Đại hội II - đại hội kháng chiến kiến quốc
-        444: (None, [444, 445, 446]),  # Tóm tắt Đại hội III
-        452: (None, [452, 453, 454, 455]),  # Tóm tắt Đại hội IV
-        457: (None, [457, 458, 459]),  # Tóm tắt Đại hội V
-        467: (None, [467, 468, 469]),  # Đại hội VI - 1986
-        474: (None, [474, 475]),    # Đại hội VII - 1991
-        481: (None, [481, 482]),    # Hội nghị toàn quốc Tân Trào (phần ôn tổng hợp cuối)
-        483: (None, [483, 484]),    # Đại hội quốc dân Tân Trào (phần ôn tổng hợp cuối)
-        494: (None, [494, 495]),    # Tổ chức mặt trận đầu tiên: Hội phản đế Đồng minh 1930
-        # Explicit Q&A pairs at the end of the file
-        498: ("Hội nghị toàn xứ Đảng bộ Nam Kỳ (ngày 25/10/1945) đã quyết định điều gì?", [498, 499]),
-        500: ("Sách lược ngoại giao của Đảng và Chính phủ đối với nước Việt Nam Dân chủ Cộng hòa trong giai đoạn từ tháng 9-1945 đến trước tháng 3-1946 là gì?", [500, 501]),
-        502: ("Một trong những nội dung của bản Hiệp định sơ bộ được Hồ Chí Minh ký kết với Pháp ngày 6/3/1946 là gì?", [502, 503]),
-        507: ('Đại hội đại biểu toàn quốc lần thứ mấy của Đảng đưa ra mục tiêu đối ngoại: "Việt Nam là bạn, đối tác tin cậy và thành viên có trách nhiệm trong cộng đồng quốc tế..."?', [507, 508]),
-        509: ('Đại hội Đảng nào đã đưa ra phương châm đối ngoại "Việt Nam sẵn sàng là bạn, là đối tác tin cậy của các nước trong cộng đồng quốc tế, phấn đấu vì hòa bình, độc lập, phát triển"?', [509, 510]),
-        517: ('"Tăng cường sự lãnh đạo của Đảng đối với công tác đấu tranh, phòng chống tham nhũng" được trình bày trong hội nghị nào?', [517, 518]),
-    }
-
-    # Build quick lookup of indices consumed by grouped_lists or explicit_merges
-    consumed_by_group: set[int] = set()
-    for grp_indices in [v[1] for v in grouped_lists.values()] + [v[1] for v in explicit_merges.values()]:
-        consumed_by_group.update(grp_indices[1:])
-
-    def combine_indices(indices: list[int]) -> tuple[str, list[Span], list[str]]:
-        """Combine multiple paragraphs preserving exact highlight offsets."""
-        combined_text = ""
-        combined_spans: list[Span] = []
-        bullet_lines: list[str] = []
-
-        for k, idx in enumerate(indices):
-            _, txt, spans = cleaned_items[idx]
-            bullet_lines.append(txt)
-            # Determine joiner: keep smooth space for broken sentence (295+296), newline otherwise
-            if k == 0:
-                offset = 0
-                combined_text = txt
-            elif indices == [295, 296] or indices == [161, 162, 163]:
-                sep = " "
-                offset = len(combined_text) + len(sep)
-                combined_text += sep + txt
-            else:
-                sep = "\n"
-                offset = len(combined_text) + len(sep)
-                combined_text += sep + txt
-
-            for sp in spans:
-                combined_spans.append(
-                    Span(
-                        start=sp.start + offset,
-                        end=sp.end + offset,
-                        text=sp.text,
-                        kind=sp.kind,
-                    )
-                )
-        return combined_text, combined_spans, bullet_lines
-
-    for i, (p, txt, spans) in enumerate(cleaned_items):
-        # Update chapter tracking
+    for i, (_, txt, spans) in enumerate(cleaned_items):
         if i == 218:
             current_chapter = "ch2"
-            current_section = "Tình hình Việt Nam sau Cách mạng Tháng Tám"
+            current_section = "Tình hình sau Cách mạng Tháng Tám"
         elif i == 416:
             current_chapter = "ch3"
-            current_section = "Đất nước thống nhất & Quá độ lên CNXH (sau 1975)"
+            current_section = "Đất nước thống nhất & Quá độ lên CNXH"
 
-        # Update section tracking for key milestones
-        if i in section_only_indices:
-            if i not in (218, 416, 112):
-                clean_sec = re.sub(r"^\d+\.\s*", "", txt).rstrip(":.").strip()
-                if clean_sec:
-                    current_section = clean_sec
-            structural_paragraphs.append(
-                {"index": i, "text": txt, "chapterId": current_chapter}
-            )
-            covered_indices.add(i)
+        if i in skip_structural:
+            if i not in (218, 416, 112, 228, 481, 482, 483, 484):
+                sec = re.sub(r"^\d+\.\s*", "", txt).rstrip(":.").strip()
+                if sec:
+                    current_section = sec
+            covered.add(i)
             continue
 
-        # Also update section label organically when entering big sub-topics
         if i == 25:
             current_section = "Khái niệm văn kiện Đảng"
         elif i == 42:
-            current_section = "Bối cảnh lịch sử thế giới & Việt Nam trước khi có Đảng"
+            current_section = "Bối cảnh trước khi có Đảng"
         elif i == 257:
-            current_section = "Toàn quốc kháng chiến chống thực dân Pháp (1946–1950)"
+            current_section = "Toàn quốc kháng chiến chống Pháp (1946–1950)"
         elif i == 283:
-            current_section = "Đại hội II & Chiến thắng Điện Biên Phủ (1951–1954)"
+            current_section = "Đại hội II & Điện Biên Phủ (1951–1954)"
         elif i == 357:
-            current_section = "Đại hội III & Hai chiến lược cách mạng (1960–1965)"
+            current_section = "Đại hội III & Hai chiến lược (1960–1965)"
         elif i == 386:
-            current_section = "Chống Chiến tranh cục bộ, Việt Nam hóa & Đại thắng 1975"
+            current_section = "Chống Mỹ & Đại thắng mùa Xuân 1975"
         elif i == 421:
             current_section = "Đại hội IV (1976) & Đại hội V (1982)"
         elif i == 434:
-            current_section = "Ôn tập tổng hợp các kỳ Đại hội Đảng (I – VII)"
+            current_section = "Tổng hợp các kỳ Đại hội Đảng (I – VII)"
         elif i == 467:
-            current_section = "Đại hội VI (1986) – Đổi mới & Đại hội VII (1991)"
+            current_section = "Đại hội VI (1986) & Đại hội VII (1991)"
         elif i == 488:
-            current_section = "Hệ thống Mặt trận & Câu hỏi ôn nhanh tổng hợp"
+            current_section = "Hệ thống Mặt trận & Ôn nhanh tổng hợp"
 
-        if i in consumed_by_group:
+        if i in consumed:
             continue
 
-        # 1. Grouped list cards
         if i in grouped_lists:
-            prompt_q, idxs = grouped_lists[i]
-            combined_text, combined_spans, lines = combine_indices(idxs)
-            # Remove the heading line from bullets display
-            body_bullets = lines[1:] if len(lines) > 1 else lines
-            card_type = "qa"
+            q, idxs = grouped_lists[i]
+            ctext, cspans, lines = combine_indices(idxs)
+            body_bullets = lines[1:] if i != 511 else lines
             push_card(
                 chapter_id=current_chapter,
                 section=current_section,
-                card_type=card_type,
-                front=prompt_q,
-                back=combined_text,
-                source_text=combined_text,
-                spans=combined_spans,
+                card_type="qa",
+                front=q,
+                back=ctext,
+                source_text=ctext,
+                spans=cspans,
                 source_indices=idxs,
-                tags=["tổng-hợp"],
                 bullets=body_bullets,
             )
             continue
 
-        # 2. Explicit merged cards (Q&A pairs or multi-line continuations)
         if i in explicit_merges:
             custom_q, idxs = explicit_merges[i]
-            combined_text, combined_spans, lines = combine_indices(idxs)
+            ctext, cspans, lines = combine_indices(idxs)
             if custom_q:
-                # For explicit Q&A pairs at the end, back is the answer part (keep full sourceText too)
                 if i in (498, 500, 502, 507, 509, 517):
-                    ans_text = "\n".join(lines[1:]).lstrip("=> ").strip()
+                    ans = "\n".join(lines[1:]).lstrip("=> ").strip()
                     push_card(
                         chapter_id=current_chapter,
                         section=current_section,
                         card_type="qa",
                         front=custom_q,
-                        back=ans_text,
-                        source_text=combined_text,
-                        spans=combined_spans,
+                        back=ans,
+                        source_text=ctext,
+                        spans=cspans,
                         source_indices=idxs,
-                        tags=["hỏi-đáp"],
                     )
                 else:
                     push_card(
@@ -694,50 +690,43 @@ def build_deck(paragraphs: list[RawParagraph]) -> tuple[dict[str, Any], dict[str
                         section=current_section,
                         card_type="qa",
                         front=custom_q,
-                        back=combined_text,
-                        source_text=combined_text,
-                        spans=combined_spans,
+                        back=ctext,
+                        source_text=ctext,
+                        spans=cspans,
                         source_indices=idxs,
-                        tags=["tổng-hợp"],
                         bullets=lines,
                     )
             else:
-                has_yellow = any(s.kind == "yellow" for s in combined_spans)
-                if has_yellow:
+                has_y = any(s.kind == "yellow" for s in cspans)
+                y_ratio = sum(s.end - s.start for s in cspans if s.kind == "yellow") / max(len(ctext), 1)
+                if has_y and y_ratio < 0.85:
                     push_card(
                         chapter_id=current_chapter,
                         section=current_section,
                         card_type="cloze",
-                        front=combined_text,
-                        back=combined_text,
-                        source_text=combined_text,
-                        spans=combined_spans,
+                        front=ctext,
+                        back=ctext,
+                        source_text=ctext,
+                        spans=cspans,
                         source_indices=idxs,
-                        tags=["điền-khuyết"],
                     )
                 else:
-                    ctype, front, back = generate_prompt_for_non_cloze(combined_text, current_section)
+                    ctype, fr, bk = generate_front_prompt(ctext, current_section)
                     push_card(
                         chapter_id=current_chapter,
                         section=current_section,
                         card_type=ctype,
-                        front=front,
-                        back=back,
-                        source_text=combined_text,
-                        spans=combined_spans,
+                        front=fr,
+                        back=bk,
+                        source_text=ctext,
+                        spans=cspans,
                         source_indices=idxs,
                     )
             continue
 
-        # 3. Single paragraph card
-        has_yellow = any(s.kind == "yellow" for s in spans)
-        # Special case: if the ENTIRE paragraph is highlighted yellow (>= 88% of chars),
-        # a cloze card would hide the whole sentence leaving no context! Turn it into a Q&A/Concept card
-        # while still preserving the yellow highlight badge & highlight spans on the back!
-        yellow_chars = sum(s.end - s.start for s in spans if s.kind == "yellow")
-        ratio = yellow_chars / max(len(txt), 1)
-
-        if has_yellow and ratio < 0.85:
+        has_y = any(s.kind == "yellow" for s in spans)
+        y_ratio = sum(s.end - s.start for s in spans if s.kind == "yellow") / max(len(txt), 1)
+        if has_y and y_ratio < 0.85:
             push_card(
                 chapter_id=current_chapter,
                 section=current_section,
@@ -747,95 +736,781 @@ def build_deck(paragraphs: list[RawParagraph]) -> tuple[dict[str, Any], dict[str
                 source_text=txt,
                 spans=spans,
                 source_indices=[i],
-                tags=["điền-khuyết"],
             )
         else:
-            ctype, front, back = generate_prompt_for_non_cloze(txt, current_section)
-            tags = ["trọng-tâm"] if has_yellow else []
+            ctype, fr, bk = generate_front_prompt(txt, current_section)
             push_card(
                 chapter_id=current_chapter,
                 section=current_section,
                 card_type=ctype,
-                front=front,
-                back=back,
+                front=fr,
+                back=bk,
                 source_text=txt,
                 spans=spans,
                 source_indices=[i],
-                tags=tags,
             )
 
-    # Compute chapter counts
+    # Add the user-requested bonus card for Hội nghị TW 6 khóa X (1/2008)
+    tw6_text = (
+        "Hội nghị Trung ương 6 khóa X (1/2008) ban hành 3 nghị quyết lớn:\n"
+        "1. Tiếp tục xây dựng giai cấp công nhân thời kỳ CNH, HĐH.\n"
+        "2. Tiếp tục hoàn thiện thể chế kinh tế thị trường định hướng XHCN.\n"
+        "3. Nâng cao năng lực lãnh đạo, sức chiến đấu của tổ chức cơ sở đảng."
+    )
+    push_card(
+        chapter_id="ch3",
+        section="Hệ thống Mặt trận & Ôn nhanh tổng hợp",
+        card_type="qa",
+        front="Hội nghị Trung ương 6 khóa X (1/2008) đã ban hành 3 nghị quyết lớn nào?",
+        back=tw6_text,
+        source_text=tw6_text,
+        spans=[],
+        source_indices=[],
+        bullets=[
+            "Tiếp tục xây dựng giai cấp công nhân Việt Nam thời kỳ CNH, HĐH.",
+            "Tiếp tục hoàn thiện thể chế kinh tế thị trường định hướng XHCN.",
+            "Nâng cao năng lực lãnh đạo, sức chiến đấu của tổ chức cơ sở đảng.",
+        ],
+    )
+
+    missing = sorted(set(range(len(paragraphs))) - covered)
+    report = {
+        "totalNonEmptyParagraphs": len(paragraphs),
+        "coveredParagraphs": len(covered),
+        "missingParagraphIndices": missing,
+        "coveragePercent": round(len(covered) / max(len(paragraphs), 1) * 100, 2),
+        "totalCards": len(cards),
+    }
+    return cards, report
+
+
+# ---------------------------------------------------------------------------
+# 4. Curated High-Precision Quiz Bank (Same-Category Plausible Distractors!)
+# ---------------------------------------------------------------------------
+
+def deterministic_shuffle(options: list[str], seed_key: str) -> tuple[list[str], int]:
+    """Shuffle options deterministically while tracking the correct index (originally 0)."""
+    correct = options[0]
+    rng = random.Random(int(hashlib.md5(seed_key.encode("utf-8")).hexdigest()[:8], 16))
+    shuffled = list(options)
+    rng.shuffle(shuffled)
+    return shuffled, shuffled.index(correct)
+
+
+def build_curated_quizzes() -> list[dict[str, Any]]:
+    # Format: (chapterId, category, question, [correct, dist1, dist2, dist3], explanation)
+    raw_items: list[tuple[str, str, str, list[str], str]] = [
+        # --- CHƯƠNG I: NHẬP MÔN, THÀNH LẬP ĐẢNG & 1930-1945 ---
+        ("ch1", "Nhập môn", "Đối tượng nghiên cứu cốt lõi của môn Lịch sử Đảng Cộng sản Việt Nam là gì?",
+         ["Các sự kiện lịch sử Đảng, Cương lĩnh, đường lối và quá trình lãnh đạo thực tiễn của Đảng",
+          "Lịch sử phát triển các hình thái kinh tế - xã hội thế giới",
+          "Hệ thống pháp luật và tổ chức bộ máy hành chính nhà nước",
+          "Lịch sử các cuộc chiến tranh quân sự từ thời phong kiến đến hiện đại"],
+         "Lịch sử Đảng nghiên cứu các sự kiện lịch sử Đảng gắn liền với sự lãnh đạo của Đảng, có đối tượng nghiên cứu là Cương lĩnh, đường lối và quá trình chỉ đạo, tổ chức thực tiễn."),
+        ("ch1", "Nhập môn", "Đảng Cộng sản Việt Nam lấy nguyên tắc nào làm nguyên tắc tổ chức cơ bản?",
+         ["Nguyên tắc tập trung dân chủ",
+          "Nguyên tắc hiệp thương dân chủ",
+          "Nguyên tắc phân quyền độc lập",
+          "Nguyên tắc đồng thuận tuyệt đối"],
+         "Đảng lấy chủ nghĩa Mác–Lênin, tư tưởng Hồ Chí Minh làm nền tảng tư tưởng và lấy nguyên tắc tập trung dân chủ làm nguyên tắc tổ chức cơ bản."),
+        ("ch1", "Nhập môn", "Hai chức năng cơ bản của khoa học Lịch sử Đảng là gì?",
+         ["Chức năng nhận thức và chức năng giáo dục",
+          "Chức năng dự báo và chức năng phê phán",
+          "Chức năng tuyên truyền và chức năng kiểm tra",
+          "Chức năng tổng kết và chức năng điều hành"],
+         "Khoa học Lịch sử Đảng có 2 chức năng cơ bản là nhận thức và giáo dục (ngoài ra còn có chức năng dự báo và phê phán)."),
+        ("ch1", "Nhập môn", "Năm 1942, trong tác phẩm nào Hồ Chí Minh đã dự báo: “Năm 1945 Việt Nam độc lập”?",
+         ["Lịch sử nước ta",
+          "Đường cách mệnh",
+          "Bản án chế độ thực dân Pháp",
+          "Nhật ký trong tù"],
+         "Năm 1942, trong tác phẩm “Lịch sử nước ta”, Hồ Chí Minh đã dự báo chính xác: “Năm 1945 Việt Nam độc lập”."),
+        ("ch1", "Nhập môn", "Hai phương pháp nghiên cứu cụ thể cơ bản của khoa học Lịch sử Đảng là gì?",
+         ["Phương pháp lịch sử và phương pháp logic",
+          "Phương pháp thống kê và phương pháp điều tra",
+          "Phương pháp quy nạp và phương pháp diễn dịch",
+          "Phương pháp thực nghiệm và phương pháp phân tích"],
+         "Hai phương pháp cụ thể cơ bản là phương pháp lịch sử và phương pháp logic (ngoài ra có tổng kết thực tiễn gắn với nghiên cứu lý luận và phương pháp so sánh)."),
+        ("ch1", "Văn kiện", "Văn bản nào có giá trị cao nhất trong các văn bản của Đảng Cộng sản?",
+         ["Cương lĩnh chính trị",
+          "Nghị quyết Đại hội",
+          "Chỉ thị của Trung ương",
+          "Chiến lược phát triển"],
+         "Cương lĩnh chính trị là văn bản có giá trị cao nhất, trình bày mục tiêu, đường lối, nhiệm vụ và phương pháp cách mạng trong một giai đoạn nhất định (Đảng ta đã 5 lần ban hành)."),
+        ("ch1", "Văn kiện", "Điều lệ Đảng chính thức đầu tiên của Đảng ta được thông qua vào thời gian nào?",
+         ["Tháng 2/1951 (Đại hội II)",
+          "Tháng 2/1930 (Hội nghị thành lập Đảng)",
+          "Tháng 10/1930 (Hội nghị TW lần thứ nhất)",
+          "Tháng 3/1935 (Đại hội I)"],
+         "Năm 1930 mới là Điều lệ vắn tắt; Điều lệ chính thức được thông qua tháng 2/1951 tại Đại hội II."),
+        ("ch1", "Mốc thời gian", "Thực dân Pháp nổ súng xâm lược Việt Nam lần đầu tiên vào ngày nào, ở đâu?",
+         ["Ngày 1/9/1858 tại bán đảo Sơn Trà (Đà Nẵng)",
+          "Ngày 6/6/1884 tại kinh thành Huế",
+          "Ngày 23/9/1945 tại Sài Gòn – Chợ Lớn",
+          "Ngày 19/12/1946 tại Hà Nội"],
+         "Ngày 1/9/1858, Pháp nổ súng xâm lược Việt Nam tại bán đảo Sơn Trà (Đà Nẵng). Đến 6/6/1884, nhà Nguyễn ký Hiệp ước Patơnốt đầu hàng."),
+        ("ch1", "Mốc thời gian", "Hai cuộc khai thác thuộc địa của thực dân Pháp ở Việt Nam diễn ra vào các giai đoạn nào?",
+         ["Lần 1: 1897–1914; Lần 2: 1919–1929",
+          "Lần 1: 1884–1896; Lần 2: 1914–1918",
+          "Lần 1: 1897–1918; Lần 2: 1920–1930",
+          "Lần 1: 1858–1884; Lần 2: 1897–1914"],
+         "Pháp tiến hành khai thác thuộc địa lần 1 (1897–1914) và lần 2 (1919–1929), làm biến đổi sâu sắc cơ cấu giai cấp xã hội Việt Nam."),
+        ("ch1", "Bối cảnh", "Mâu thuẫn chủ yếu nhất trong xã hội Việt Nam thuộc địa nửa phong kiến là gì?",
+         ["Mâu thuẫn giữa toàn thể dân tộc Việt Nam với đế quốc Pháp xâm lược và tay sai",
+          "Mâu thuẫn giữa giai cấp nông dân với giai cấp địa chủ phong kiến",
+          "Mâu thuẫn giữa giai cấp công nhân với giai cấp tư sản dân tộc",
+          "Mâu thuẫn giữa tiểu tư sản trí thức với triều đình nhà Nguyễn"],
+         "Có 2 mâu thuẫn cơ bản, trong đó mâu thuẫn giữa toàn thể dân tộc Việt Nam với đế quốc Pháp xâm lược và tay sai là mâu thuẫn chủ yếu."),
+        ("ch1", "Phong trào", "Trong phong trào Cần Vương (1885–1896), cuộc khởi nghĩa nào diễn ra lâu nhất và điển hình nhất?",
+         ["Khởi nghĩa Hương Khê (Hà Tĩnh)",
+          "Khởi nghĩa Ba Đình (Thanh Hóa)",
+          "Khởi nghĩa Bãi Sậy (Hưng Yên)",
+          "Khởi nghĩa nông dân Yên Thế (Bắc Giang)"],
+         "Khởi nghĩa Hương Khê là cuộc khởi nghĩa diễn ra lâu nhất và điển hình nhất trong phong trào Cần Vương."),
+        ("ch1", "Phong trào", "Phong trào Đông Du (Phan Bội Châu) và Phong trào Duy Tân (Phan Châu Trinh) có xu hướng lần lượt là gì?",
+         ["Đông Du: bạo động dựa Nhật đuổi Pháp; Duy Tân: cải cách (khai dân trí, chấn dân khí, hậu dân sinh)",
+          "Đông Du: cải cách ôn hòa; Duy Tân: vũ trang bạo động",
+          "Đông Du: dựa Pháp cải cách; Duy Tân: dựa Nhật đuổi Pháp",
+          "Cả hai đều theo khuynh hướng cách mạng vô sản"],
+         "Phan Bội Châu chủ trương bạo động dựa Nhật đuổi Pháp (Đông Du); Phan Châu Trinh chủ trương cải cách nhưng lại dựa vào lòng thương của Pháp (Duy Tân)."),
+        ("ch1", "Phong trào", "Khẩu hiệu “Không thành công cũng thành nhân” gắn liền với cuộc khởi nghĩa nào?",
+         ["Khởi nghĩa Yên Bái (Việt Nam Quốc dân đảng – Nguyễn Thái Học)",
+          "Khởi nghĩa Yên Thế (Hoàng Hoa Thám)",
+          "Khởi nghĩa Bắc Sơn (1940)",
+          "Khởi nghĩa Hương Khê (Phan Đình Phùng)"],
+         "Việt Nam Quốc dân đảng (thành lập 12/1927) do Nguyễn Thái Học lãnh đạo phát động khởi nghĩa Yên Bái với khẩu hiệu “Không thành công cũng thành nhân”."),
+        ("ch1", "Nguyễn Ái Quốc", "Sự kiện nào vào tháng 7/1920 đánh dấu bước ngoặt Nguyễn Ái Quốc tìm thấy con đường cứu nước đúng đắn?",
+         ["Đọc Sơ thảo lần thứ nhất Luận cương về vấn đề dân tộc và thuộc địa của Lênin",
+          "Gửi Bản yêu sách của nhân dân An Nam tới Hội nghị Vécxây",
+          "Bỏ phiếu tán thành gia nhập Quốc tế Cộng sản tại Đại hội Tua",
+          "Xuất bản tác phẩm Bản án chế độ thực dân Pháp"],
+         "Tháng 7/1920, đọc Luận cương của Lênin giúp Nguyễn Ái Quốc tìm thấy con đường giải phóng dân tộc là cách mạng vô sản."),
+        ("ch1", "Nguyễn Ái Quốc", "Tác phẩm nào của Nguyễn Ái Quốc xuất bản năm 1927 được coi là cuốn sách chính trị đầu tiên của cách mạng Việt Nam?",
+         ["Đường cách mệnh",
+          "Bản án chế độ thực dân Pháp",
+          "Lịch sử nước ta",
+          "Sơ thảo lịch sử phong trào cộng sản Đông Dương"],
+         "Đường cách mệnh (1927) tập hợp các bài giảng của Nguyễn Ái Quốc tại Quảng Châu, là cuốn sách chính trị đầu tiên của cách mạng Việt Nam."),
+        ("ch1", "Nguyễn Ái Quốc", "Tờ báo nào đánh dấu sự ra đời của báo chí cách mạng Việt Nam?",
+         ["Báo Thanh niên (cơ quan ngôn luận của Hội Việt Nam Cách mạng Thanh niên)",
+          "Báo Người cùng khổ (Le Paria)",
+          "Báo Búa liềm",
+          "Tạp chí Bônsơvích"],
+         "Tháng 6/1925, Hội Việt Nam Cách mạng Thanh niên ra đời lấy Báo Thanh niên làm cơ quan ngôn luận — đánh dấu sự ra đời của báo chí cách mạng Việt Nam."),
+        ("ch1", "Thành lập Đảng", "Cơ quan ngôn luận của Đông Dương Cộng sản Đảng (17/6/1929) và An Nam Cộng sản Đảng (11/1929) lần lượt là gì?",
+         ["Báo Búa liềm và Tạp chí Bônsơvích",
+          "Báo Thanh niên và Báo Người cùng khổ",
+          "Báo Nhân dân và Tạp chí Cộng sản",
+          "Báo Cứu quốc và Báo Việt Nam độc lập"],
+         "Đông Dương Cộng sản Đảng (Bắc Kỳ, 6/1929) xuất bản báo Búa liềm; An Nam Cộng sản Đảng (Nam Kỳ, 11/1929) xuất bản Tạp chí Bônsơvích."),
+        ("ch1", "Cương lĩnh 1930", "Trong Cương lĩnh chính trị đầu tiên (2/1930), nhiệm vụ nào được đặt lên hàng đầu?",
+         ["Chống đế quốc, giành độc lập dân tộc là hàng đầu",
+          "Chống phong kiến, chia ruộng đất cho dân cày là hàng đầu",
+          "Đặt ngang hàng nhiệm vụ chống đế quốc và chống phong kiến",
+          "Chỉ tập trung cải cách dân chủ, chưa đòi độc lập"],
+         "Cương lĩnh 2/1930 xác định chống đế quốc và chống phong kiến là cơ bản, trong đó chống đế quốc giành độc lập là hàng đầu."),
+        ("ch1", "Tên Đảng & Đại hội", "Quyết định đổi tên “Đảng Cộng sản Việt Nam” thành “Đảng Cộng sản Đông Dương” diễn ra tại đâu và khi nào?",
+         ["Hội nghị BCH Trung ương lần thứ nhất (10/1930, Hương Cảng)",
+          "Đại hội đại biểu toàn quốc lần thứ I (3/1935, Ma Cao)",
+          "Hội nghị hợp nhất thành lập Đảng (2/1930, Cửu Long)",
+          "Hội nghị Trung ương lần thứ 8 (5/1941, Pác Bó)"],
+         "Đừng nhầm với Đại hội I! Chính Hội nghị TW lần thứ nhất (14–31/10/1930) đã đổi tên thành Đảng Cộng sản Đông Dương và bầu Trần Phú làm Tổng Bí thư đầu tiên."),
+        ("ch1", "Cương lĩnh 1930", "Hạn chế nổi bật của Luận cương chính trị (10/1930) so với Cương lĩnh chính trị đầu tiên (2/1930) là gì?",
+         ["Không đặt nhiệm vụ giải phóng dân tộc lên hàng đầu, nặng về đấu tranh giai cấp và chỉ giới hạn động lực ở công – nông",
+          "Chưa xác định con đường bạo lực cách mạng",
+          "Chưa khẳng định vai trò lãnh đạo của Đảng Cộng sản",
+          "Chủ trương cải cách ôn hòa, dựa vào chính phủ Pháp"],
+         "Luận cương 10/1930 chịu ảnh hưởng tư tưởng tả khuynh: đặt ngang hàng 2 nhiệm vụ, nặng về cách mạng ruộng đất và chưa có chiến lược liên minh dân tộc rộng rãi."),
+        ("ch1", "Mặt trận", "Tổ chức mặt trận đầu tiên do Đảng thành lập (18/11/1930) có tên là gì?",
+         ["Hội Phản đế Đồng minh",
+          "Mặt trận Dân chủ Đông Dương",
+          "Mặt trận Việt Minh",
+          "Mặt trận Liên Việt"],
+         "Ngày 18/11/1930, Thường vụ Trung ương Đảng ra chỉ thị thành lập Hội Phản đế Đồng minh — tổ chức mặt trận đầu tiên của cách mạng Việt Nam."),
+        ("ch1", "Tên Đảng & Đại hội", "Đại hội đại biểu toàn quốc lần thứ I của Đảng (3/1935, Ma Cao) có ý nghĩa lịch sử gì và bầu ai làm Tổng Bí thư?",
+         ["Đánh dấu sự phục hồi hệ thống tổ chức của Đảng; bầu Lê Hồng Phong làm Tổng Bí thư",
+          "Đổi tên Đảng thành Đảng Cộng sản Đông Dương; bầu Trần Phú làm Tổng Bí thư",
+          "Tách thành 3 Đảng ở Đông Dương; bầu Trường Chinh làm Tổng Bí thư",
+          "Phát động Tổng khởi nghĩa Tháng Tám; bầu Nguyễn Văn Cừ làm Tổng Bí thư"],
+         "Đại hội I (3/1935, Ma Cao) đánh dấu sự phục hồi hệ thống tổ chức của Đảng và bầu Lê Hồng Phong làm Tổng Bí thư."),
+        ("ch1", "1936–1939", "Cuốn sách “Tự chỉ trích” (1939) thẳng thắn chỉ rõ sai lầm, khuyết điểm trong lãnh đạo của Đảng là của Tổng Bí thư nào?",
+         ["Nguyễn Văn Cừ",
+          "Hà Huy Tập",
+          "Trần Phú",
+          "Lê Hồng Phong"],
+         "Năm 1939, Tổng Bí thư Nguyễn Văn Cừ xuất bản cuốn “Tự chỉ trích”. (Còn Hà Huy Tập viết “Sơ thảo lịch sử phong trào cộng sản Đông Dương” 1933 và “Tờrốtxky và phản cách mạng” 1937.)"),
+        ("ch1", "1939–1945", "Hội nghị Trung ương nào (5/1941) do Nguyễn Ái Quốc chủ trì quyết định đặt giải phóng dân tộc lên hàng đầu và lập Mặt trận Việt Minh?",
+         ["Hội nghị Trung ương lần thứ 8 (5/1941)",
+          "Hội nghị Trung ương lần thứ 6 (11/1939 tại Bà Điểm)",
+          "Hội nghị Trung ương lần thứ 7 (11/1940)",
+          "Hội nghị Trung ương tại Thượng Hải (7/1936)"],
+         "Hội nghị TW 8 (5/1941) do Nguyễn Ái Quốc chủ trì xác định dứt khoát nhiệm vụ giải phóng dân tộc, lập Mặt trận Việt Minh và bầu Trường Chinh làm Tổng Bí thư."),
+        ("ch1", "1939–1945", "Bản “Đề cương về văn hóa Việt Nam” (1943) nêu ra 3 nguyên tắc xây dựng nền văn hóa mới là gì?",
+         ["Dân tộc – Khoa học – Đại chúng",
+          "Độc lập – Tự do – Hạnh phúc",
+          "Tập trung – Thống nhất – Kịp thời",
+          "Toàn dân – Toàn diện – Lâu dài"],
+         "Đề cương văn hóa Việt Nam (1943) xác định 3 nguyên tắc: dân tộc, khoa học và đại chúng."),
+        ("ch1", "1939–1945", "Chỉ thị nào của Hồ Chí Minh được đánh giá “có giá trị như một cương lĩnh quân sự tóm tắt của Đảng”?",
+         ["Chỉ thị thành lập Đội Việt Nam Tuyên truyền Giải phóng quân (12/1944)",
+          "Chỉ thị Nhật – Pháp bắn nhau và hành động của chúng ta (12/3/1945)",
+          "Chỉ thị Toàn dân kháng chiến (12/12/1946)",
+          "Chỉ thị Kháng chiến kiến quốc (25/11/1945)"],
+         "Chỉ thị thành lập Đội Việt Nam Tuyên truyền Giải phóng quân (đội ra đời 22/12/1944 tại Cao Bằng do Võ Nguyên Giáp tổ chức) có giá trị như một cương lĩnh quân sự tóm tắt."),
+        ("ch1", "1939–1945", "Sau khi Nhật đảo chính Pháp (9/3/1945), Chỉ thị “Nhật – Pháp bắn nhau và hành động của chúng ta” (12/3/1945) xác định kẻ thù duy nhất trước mắt là ai?",
+         ["Phát xít Nhật",
+          "Cả phát xít Nhật và thực dân Pháp",
+          "Thực dân Pháp và quân Tưởng",
+          "Quân Đồng minh sắp vào Đông Dương"],
+         "Chỉ thị 12/3/1945 thay khẩu hiệu “đánh đuổi phát xít Nhật–Pháp” bằng “đánh đuổi phát xít Nhật”."),
+        ("ch1", "Cách mạng Tháng Tám", "Hội nghị toàn quốc của Đảng tại Tân Trào (14–15/8/1945) xác định 3 nguyên tắc chỉ đạo Tổng khởi nghĩa là gì?",
+         ["Tập trung – Thống nhất – Kịp thời",
+          "Đánh chắc – Tiến chắc – Đánh chắc thắng",
+          "Tự nguyện – Cùng có lợi – Quản lý dân chủ",
+          "Dân tộc – Khoa học – Đại chúng"],
+         "Hội nghị toàn quốc Tân Trào xác định 3 nguyên tắc chỉ đạo khởi nghĩa là: tập trung, thống nhất và kịp thời."),
+
+        # --- CHƯƠNG II: KHÁNG CHIẾN CHỐNG PHÁP & CHỐNG MỸ (1945–1975) ---
+        ("ch2", "1945–1946", "Phiên họp đầu tiên của Chính phủ lâm thời (3/9/1945) xác định 3 nhiệm vụ cấp bách trước mắt là gì?",
+         ["Diệt giặc đói, diệt giặc dốt và diệt giặc ngoại xâm",
+          "Cải cách ruộng đất, công nghiệp hóa và hợp tác hóa",
+          "Kháng chiến toàn dân, toàn diện và lâu dài",
+          "Chỉnh Đảng, chỉnh quân và cải cách tài chính"],
+         "Ngày 3/9/1945, Hồ Chí Minh chủ trì phiên họp đầu tiên xác định 3 nhiệm vụ: diệt giặc đói, diệt giặc dốt, diệt giặc ngoại xâm."),
+        ("ch2", "1945–1946", "Chỉ thị “Kháng chiến kiến quốc” (25/11/1945) xác định kẻ thù chính của ta lúc này là ai?",
+         ["Thực dân Pháp xâm lược",
+          "Quân đội Tưởng Giới Thạch",
+          "Phát xít Nhật chưa rút quân",
+          "Đế quốc Mỹ can thiệp"],
+         "Chỉ thị Kháng chiến kiến quốc (25/11/1945) nêu rõ kẻ thù chính là thực dân Pháp xâm lược, khẩu hiệu “Dân tộc trên hết, Tổ quốc trên hết”."),
+        ("ch2", "1945–1946", "Sách lược ngoại giao của Đảng và Chính phủ từ tháng 9/1945 đến trước tháng 3/1946 là gì?",
+         ["Hòa hoãn với quân Tưởng ở miền Bắc để tập trung đánh Pháp ở miền Nam",
+          "Hòa hoãn với Pháp để đuổi quân Tưởng về nước",
+          "Đánh cả Pháp và Tưởng cùng một lúc",
+          "Ký Hiệp định sơ bộ ngay sau ngày 2/9/1945"],
+         "Từ 9/1945 đến trước 3/1946: “Hoa–Việt thân thiện” (hòa hoãn có nguyên tắc với Tưởng để đánh Pháp ở Nam Bộ). Từ 3/1946 mới chuyển sang “Hòa để tiến” với Pháp để đuổi 20 vạn quân Tưởng."),
+        ("ch2", "1945–1946", "Bản Hiến pháp đầu tiên của nước Việt Nam Dân chủ Cộng hòa được Quốc hội thông qua vào ngày nào?",
+         ["Ngày 9/11/1946 (kỳ họp thứ 2 Quốc hội khóa I)",
+          "Ngày 6/1/1946 (ngày Tổng tuyển cử)",
+          "Ngày 2/3/1946 (kỳ họp thứ 1 Quốc hội khóa I)",
+          "Ngày 19/12/1946 (ngày Toàn quốc kháng chiến)"],
+         "6/1/1946: Tổng tuyển cử; 2/3/1946: Quốc hội khóa I họp phiên đầu tiên; 9/11/1946: thông qua Hiến pháp năm 1946."),
+        ("ch2", "1945–1946", "Theo Hiệp định Sơ bộ (6/3/1946), ta đồng ý để bao nhiêu quân Pháp ra miền Bắc thay quân Tưởng và rút dần trong bao lâu?",
+         ["15.000 quân Pháp, rút dần trong thời hạn 5 năm",
+          "20.000 quân Pháp, rút dần trong thời hạn 3 năm",
+          "10.000 quân Pháp, rút dần trong thời hạn 2 năm",
+          "50.000 quân Pháp, rút dần trong thời hạn 10 năm"],
+         "Việt Nam đồng ý để 15.000 quân Pháp ra Bắc thay 20 vạn quân Tưởng và phải rút dần hết trong thời hạn 5 năm."),
+        ("ch2", "Chống Pháp", "Hội nghị Ban Thường vụ TW Đảng mở rộng (18/12/1946) quyết định phát động Toàn quốc kháng chiến họp tại đâu?",
+         ["Làng Vạn Phúc (Hà Đông)",
+          "Tân Trào (Tuyên Quang)",
+          "Chiêm Hóa (Tuyên Quang)",
+          "Bà Điểm (Gia Định)"],
+         "Ngày 18/12/1946, Hội nghị họp tại làng Vạn Phúc (Hà Đông); tối 19/12/1946 (20h03), pháo đài Láng bắn loạt đại bác đầu tiên mở màn Toàn quốc kháng chiến."),
+        ("ch2", "Chống Pháp", "Đường lối kháng chiến chống thực dân Pháp của Đảng gồm 4 phương châm cốt lõi nào?",
+         ["Toàn dân, toàn diện, lâu dài và dựa vào sức mình là chính",
+          "Tập trung, thống nhất, kịp thời và thần tốc",
+          "Đánh nhanh, thắng nhanh, dựa vào viện trợ quốc tế",
+          "Đấu tranh chính trị là chủ yếu, kết hợp ngoại giao"],
+         "Đường lối kháng chiến chống Pháp: dựa trên sức mạnh toàn dân, kháng chiến toàn dân, toàn diện, lâu dài và dựa vào sức mình là chính."),
+        ("ch2", "Chống Pháp", "Chiến dịch quân sự lớn, quan trọng đầu tiên do quân ta chủ động mở (1950), đích thân Chủ tịch Hồ Chí Minh đi thị sát chỉ đạo là chiến dịch nào?",
+         ["Chiến dịch Biên giới Thu Đông 1950",
+          "Chiến dịch Việt Bắc Thu Đông 1947",
+          "Chiến dịch Hòa Bình (12/1951)",
+          "Chiến dịch Điện Biên Phủ (1954)"],
+         "Chiến dịch Biên giới Thu Đông 1950 (16/9–17/10/1950) là chiến dịch tiến công lớn đầu tiên do ta chủ động mở, kết thúc thời kỳ chiến đấu trong vòng vây."),
+        ("ch2", "Tên Đảng & Đại hội", "Đại hội đại biểu toàn quốc lần thứ II (2/1951 tại Chiêm Hóa, Tuyên Quang) được mệnh danh là gì và đổi tên Đảng thành gì?",
+         ["“Đại hội kháng chiến kiến quốc” — lấy tên Đảng Lao động Việt Nam",
+          "“Đại hội toàn thắng” — lấy tên Đảng Cộng sản Việt Nam",
+          "“Đại hội đổi mới” — giữ tên Đảng Cộng sản Đông Dương",
+          "“Đại hội xây dựng CNXH ở miền Bắc” — lấy tên Đảng Lao động Việt Nam"],
+         "Đại hội II (11–19/2/1951) là “Đại hội kháng chiến kiến quốc”, tách 3 Đảng Đông Dương, ở Việt Nam lấy tên Đảng Lao động Việt Nam, bầu Hồ Chí Minh làm Chủ tịch Đảng và Trường Chinh làm Tổng Bí thư."),
+        ("ch2", "Chống Pháp", "Chính cương Đảng Lao động Việt Nam (2/1951) xác định xã hội Việt Nam lúc này có 3 tính chất nào?",
+         ["Dân chủ nhân dân, một phần thuộc địa và nửa phong kiến",
+          "Thuộc địa nửa phong kiến hoàn toàn",
+          "Xã hội chủ nghĩa và tư bản chủ nghĩa",
+          "Phong kiến độc lập và dân chủ tư sản"],
+         "Chính cương 2/1951 xác định xã hội Việt Nam có 3 tính chất: “dân chủ nhân dân, một phần thuộc địa và nửa phong kiến”."),
+        ("ch2", "Chống Pháp", "Bộ Chính trị họp quyết định mở Chiến dịch Điện Biên Phủ vào ngày nào và theo phương châm nào?",
+         ["Ngày 6/12/1953 — phương châm “đánh chắc, tiến chắc”, “đánh chắc thắng”",
+          "Ngày 13/3/1954 — phương châm “đánh nhanh, thắng nhanh”",
+          "Ngày 7/5/1954 — phương châm “thần tốc, táo bạo”",
+          "Ngày 15/10/1947 — phương châm “phá tan cuộc tấn công mùa đông”"],
+         "Ngày 6/12/1953, Bộ Chính trị quyết định mở Chiến dịch Điện Biên Phủ, giao Đại tướng Võ Nguyên Giáp làm Tư lệnh; ngày 13/3/1954 nổ súng mở màn theo phương châm “đánh chắc, tiến chắc”."),
+        ("ch2", "Chống Pháp", "Tại Hội nghị Giơnevơ (21/7/1954), thái độ của đại biểu Mỹ đối với Bản Tuyên bố cuối cùng như thế nào?",
+         ["Không ký vào Bản Tuyên bố cuối cùng nhưng tuyên bố cam kết tôn trọng Hiệp định",
+          "Ký trực tiếp cùng Pháp và Việt Nam Dân chủ Cộng hòa",
+          "Tuyên bố rút toàn bộ cố vấn khỏi Đông Dương ngay lập tức",
+          "Công nhận chính phủ Hồ Chí Minh trên cả hai miền"],
+         "Đại biểu Mỹ không ký nhưng tuyên bố cam kết tôn trọng; đồng thời ép Pháp đưa Ngô Đình Diệm về làm Thủ tướng dựng chính quyền thân Mỹ."),
+        ("ch2", "1954–1960", "Hội nghị Trung ương nào (1/1959) ra nghị quyết chuyển cách mạng miền Nam sang sử dụng bạo lực cách mạng kết hợp chính trị với vũ trang?",
+         ["Hội nghị Trung ương lần thứ 15 (1/1959)",
+          "Hội nghị Trung ương lần thứ 10 (9/1956)",
+          "Hội nghị Trung ương lần thứ 14 (11/1958)",
+          "Hội nghị Trung ương lần thứ 16 (4/1959)"],
+         "Hội nghị TW 15 (1/1959) ra nghị quyết về cách mạng miền Nam: dùng bạo lực cách mạng với 2 lực lượng chính trị và vũ trang -> dẫn tới phong trào Đồng khởi (17/1/1960 ở Bến Tre)."),
+        ("ch2", "1954–1960", "Đường vận tải Hồ Chí Minh trên bộ (đường 559) và trên biển (đường 759) lần lượt hình thành vào ngày nào?",
+         ["Trên bộ: 19/5/1959; Trên biển: 23/10/1961",
+          "Trên bộ: 23/10/1961; Trên biển: 19/5/1959",
+          "Trên bộ: 17/1/1960; Trên biển: 20/12/1960",
+          "Trên bộ: 2/9/1955; Trên biển: 15/2/1961"],
+         "Đường 559 (trên bộ) mở ngày 19/5/1959; Đường 759 (trên biển) mở ngày 23/10/1961."),
+        ("ch2", "1954–1960", "Mặt trận Dân tộc giải phóng miền Nam Việt Nam thành lập ngày 20/12/1960 do ai làm Chủ tịch?",
+         ["Luật sư Nguyễn Hữu Thọ",
+          "Kiến trúc sư Huỳnh Tấn Phát",
+          "Đồng chí Nguyễn Thị Định",
+          "Đồng chí Nguyễn Văn Linh"],
+         "Ngày 20/12/1960, Mặt trận Dân tộc giải phóng miền Nam Việt Nam thành lập tại Tân Lập (Tây Ninh) do Luật sư Nguyễn Hữu Thọ làm Chủ tịch. (Huỳnh Tấn Phát là Chủ tịch Chính phủ CMLT năm 1969.)"),
+        ("ch2", "Tên Đảng & Đại hội", "Đại hội đại biểu toàn quốc lần thứ III (9/1960 tại Hà Nội) xác định vai trò của cách mạng hai miền như thế nào?",
+         ["Miền Bắc giữ vai trò quyết định nhất đối với toàn bộ CMVN; miền Nam giữ vai trò quyết định trực tiếp đối với sự nghiệp giải phóng miền Nam",
+          "Miền Nam giữ vai trò quyết định nhất đối với toàn bộ CMVN; miền Bắc chỉ làm hậu phương phụ trợ",
+          "Cả hai miền đều tiến hành cách mạng xã hội chủ nghĩa song song",
+          "Tạm gác xây dựng CNXH ở miền Bắc để tập trung 100% quân sự ở miền Nam"],
+         "Đại hội III (9/1960): Miền Bắc = quyết định nhất với toàn bộ CMVN; Miền Nam = quyết định trực tiếp với sự nghiệp giải phóng miền Nam."),
+        ("ch2", "Chống Mỹ", "Công thức và chiến thuật quân sự của Mỹ trong chiến lược “Chiến tranh đặc biệt” (1961–1965) là gì?",
+         ["Cố vấn, vũ khí Mỹ + quân chủ lực VNCH; chiến thuật “trực thăng vận”, “thiết xa vận”; quốc sách “ấp chiến lược”",
+          "Quân chiến đấu Mỹ trực tiếp tham chiến làm chủ yếu; quân Sài Gòn hỗ trợ bình định",
+          "“Dùng người Việt Nam đánh người Việt Nam” theo Học thuyết Níchxơn",
+          "Dùng không quân B52 đánh phá 12 ngày đêm ở miền Bắc"],
+         "Chiến tranh đặc biệt = cố vấn + vũ khí Mỹ + quân đội Sài Gòn, áp dụng “trực thăng vận”, “thiết xa vận”, lập 17.000 ấp chiến lược."),
+        ("ch2", "Chống Mỹ", "Phương châm đấu tranh linh hoạt của ta theo 3 vùng chiến lược (rừng núi, đồng bằng, đô thị) ở miền Nam là gì?",
+         ["Rừng núi: vũ trang là chủ yếu; Đồng bằng: kết hợp vũ trang + chính trị; Đô thị: chính trị là chủ yếu",
+          "Rừng núi: chính trị là chủ yếu; Đô thị: vũ trang là chủ yếu",
+          "Cả 3 vùng đều lấy đấu tranh vũ trang là duy nhất",
+          "Cả 3 vùng đều lấy đấu tranh chính trị là chủ yếu"],
+         "Rừng núi -> vũ trang chủ yếu; Nông thôn đồng bằng -> kết hợp vũ trang & chính trị; Đô thị -> chính trị chủ yếu."),
+        ("ch2", "Chống Mỹ", "Thắng lợi nào năm 1968 làm phá sản chiến lược “Chiến tranh cục bộ”, buộc Mỹ phải ngồi vào bàn đàm phán Paris (13/5/1968)?",
+         ["Cuộc Tổng tiến công và nổi dậy Tết Mậu Thân 1968",
+          "Chiến thắng Ấp Bắc (2/1/1963)",
+          "Trận “Điện Biên Phủ trên không” (12/1972)",
+          "Chiến dịch Tây Nguyên (3/1975)"],
+         "Tổng tiến công và nổi dậy Tết Mậu Thân 1968 giáng đòn vào ý chí xâm lược của Mỹ, làm phá sản “Chiến tranh cục bộ”, buộc Mỹ đàm phán ở Paris."),
+        ("ch2", "Chống Mỹ", "“Học thuyết Níchxơn” (1969) gắn liền với chiến lược chiến tranh nào của Mỹ ở miền Nam?",
+         ["“Việt Nam hóa chiến tranh” (dùng người Việt Nam đánh người Việt Nam)",
+          "“Chiến tranh đặc biệt”",
+          "“Chiến tranh cục bộ”",
+          "“Chiến tranh đơn phương”"],
+         "Từ 1969, Tổng thống Níchxơn đề ra Học thuyết Níchxơn (3 trụ cột: cùng chia sẻ, sức mạnh của Mỹ, sẵn sàng thương lượng) và thực hiện “Việt Nam hóa chiến tranh”."),
+        ("ch2", "Chống Mỹ", "Cuộc Tổng tiến công và nổi dậy mùa Xuân 1975 diễn ra trong bao nhiêu ngày đêm và bắt đầu bằng chiến dịch nào?",
+         ["55 ngày đêm (10/3 – 30/4/1975), mở màn bằng Chiến dịch Tây Nguyên",
+          "56 ngày đêm, mở màn bằng Chiến dịch Hồ Chí Minh",
+          "30 ngày đêm, mở màn bằng Chiến dịch Huế – Đà Nẵng",
+          "12 ngày đêm, mở màn bằng trận Điện Biên Phủ trên không"],
+         "Tổng tiến công mùa Xuân 1975 kéo dài 55 ngày đêm (10/3–30/4/1975), bắt đầu bằng Chiến dịch Tây Nguyên và kết thúc bằng Chiến dịch Hồ Chí Minh (26–30/4/1975)."),
+
+        # --- CHƯƠNG III: SAU 1975, ĐỔI MỚI & TỔNG HỢP CÁC ĐẠI HỘI ---
+        ("ch3", "Thống nhất 1976", "Kỳ họp thứ nhất Quốc hội nước Việt Nam thống nhất (24/6–3/7/1976) quyết định đổi tên nước và bầu ai làm Chủ tịch nước?",
+         ["Nước Cộng hòa Xã hội chủ nghĩa Việt Nam; bầu Tôn Đức Thắng làm Chủ tịch nước",
+          "Nước Việt Nam Dân chủ Cộng hòa; bầu Trường Chinh làm Chủ tịch nước",
+          "Nước Cộng hòa Xã hội chủ nghĩa Việt Nam; bầu Phạm Văn Đồng làm Chủ tịch nước",
+          "Nước Cộng hòa Xã hội chủ nghĩa Việt Nam; bầu Lê Duẩn làm Chủ tịch nước"],
+         "Quốc hội 1976 bầu Tôn Đức Thắng làm Chủ tịch nước, Trường Chinh làm Chủ tịch Quốc hội, Phạm Văn Đồng làm Thủ tướng Chính phủ."),
+        ("ch3", "Tên Đảng & Đại hội", "Đại hội đại biểu toàn quốc lần thứ IV (12/1976) được gọi là gì và quyết định đổi tên Đảng như thế nào?",
+         ["“Đại hội toàn thắng” — đổi tên Đảng Lao động Việt Nam thành Đảng Cộng sản Việt Nam",
+          "“Đại hội kháng chiến kiến quốc” — đổi tên thành Đảng Lao động Việt Nam",
+          "“Đại hội của trí tuệ – đổi mới” — giữ nguyên tên Đảng",
+          "“Đại hội khởi xướng đổi mới” — bầu Nguyễn Văn Linh làm Tổng Bí thư"],
+         "Đại hội IV (14–20/12/1976) là “Đại hội toàn thắng”, đổi tên Đảng thành Đảng Cộng sản Việt Nam, bầu Lê Duẩn làm Tổng Bí thư, ưu tiên phát triển công nghiệp nặng."),
+        ("ch3", "Đổi mới kinh tế", "Ba bước đột phá trong quá trình tìm tòi đổi mới kinh tế của Đảng (1979–1986) lần lượt là những hội nghị nào?",
+         ["Bước 1: Hội nghị TW 6 khóa IV (8/1979) → Bước 2: Hội nghị TW 8 khóa V (6/1985) → Bước 3: Hội nghị Bộ Chính trị khóa V (8/1986)",
+          "Bước 1: Đại hội IV (1976) → Bước 2: Đại hội V (1982) → Bước 3: Đại hội VI (1986)",
+          "Bước 1: Hội nghị TW 6 khóa V (7/1984) → Bước 2: Hội nghị TW 7 khóa V (12/1984) → Bước 3: Hội nghị TW 2 khóa VI (4/1987)",
+          "Bước 1: Khoán 10 (1988) → Bước 2: Cương lĩnh 1991 → Bước 3: Đại hội IX (2001)"],
+         "Nhớ chuỗi 3 bước đột phá: TW 6 khóa IV (8/1979) → TW 8 khóa V (6/1985: xóa bao cấp, giá–lương–tiền) → Bộ Chính trị khóa V (8/1986: bước quyết định ra đời đường lối đổi mới)."),
+        ("ch3", "Tên Đảng & Đại hội", "Đại hội V (3/1982) xác định hai nhiệm vụ chiến lược của cách mạng Việt Nam là gì?",
+         ["Xây dựng thành công chủ nghĩa xã hội và bảo vệ vững chắc Tổ quốc Việt Nam XHCN",
+          "Giải phóng miền Nam và xây dựng CNXH ở miền Bắc",
+          "Chống đế quốc Pháp và xóa bỏ tàn tích phong kiến",
+          "Công nghiệp hóa, hiện đại hóa và hội nhập kinh tế quốc tế"],
+         "Đại hội V (27–31/3/1982) xác định 2 nhiệm vụ chiến lược có quan hệ mật thiết: xây dựng thành công CNXH và bảo vệ vững chắc Tổ quốc, tập trung mặt trận nông nghiệp."),
+        ("ch3", "Tên Đảng & Đại hội", "Hội nghị Trung ương 8 khóa V (6/1985 — bước đột phá thứ 2) chủ trương lấy khâu nào làm đột phá để xóa bỏ cơ chế bao cấp?",
+         ["Giá – Lương – Tiền",
+          "Phân phối – Lưu thông",
+          "Nông nghiệp – Công nghiệp nhẹ",
+          "Đầu tư nước ngoài"],
+         "Hội nghị TW 8 khóa V (6/1985) chủ trương xóa bỏ cơ chế tập trung quan liêu bao cấp, lấy Giá – Lương – Tiền làm khâu đột phá."),
+        ("ch3", "Tên Đảng & Đại hội", "Đại hội VI (12/1986 — khởi xướng đường lối Đổi mới toàn diện) bầu ai làm Tổng Bí thư và rút ra bài học đầu tiên là gì?",
+         ["Bầu Nguyễn Văn Linh làm Tổng Bí thư; bài học đầu tiên: quán triệt tư tưởng “lấy dân làm gốc”",
+          "Bầu Trường Chinh làm Tổng Bí thư; bài học đầu tiên: ưu tiên công nghiệp nặng",
+          "Bầu Lê Duẩn làm Tổng Bí thư; bài học đầu tiên: giương cao ngọn cờ tư tưởng Hồ Chí Minh",
+          "Bầu Đỗ Mười làm Tổng Bí thư; bài học đầu tiên: phát triển kinh tế tư nhân"],
+         "Đại hội VI (1986) bầu Nguyễn Văn Linh làm TBT, khởi xướng Đổi mới toàn diện và rút ra 4 bài học (đầu tiên là “lấy dân làm gốc”)."),
+        ("ch3", "Tên Đảng & Đại hội", "Đại hội VII (1991) có những dấu mốc nổi bật nào?",
+         ["Thông qua Cương lĩnh 1991, lần đầu tiên khẳng định chủ nghĩa Mác–Lênin và tư tưởng Hồ Chí Minh là nền tảng tư tưởng; “Đại hội của trí tuệ – đổi mới, dân chủ – kỷ cương – đoàn kết”",
+          "Khởi xướng đường lối Đổi mới toàn diện, bầu Nguyễn Văn Linh làm TBT",
+          "Đổi tên Đảng Lao động Việt Nam thành Đảng Cộng sản Việt Nam",
+          "Bổ sung, phát triển Cương lĩnh năm 2011"],
+         "Đại hội VII (1991) thông qua Cương lĩnh 1991 + Chiến lược đến năm 2000 và lần đầu tiên giương cao ngọn cờ tư tưởng Hồ Chí Minh cùng chủ nghĩa Mác–Lênin."),
+        ("ch3", "Mặt trận", "Thứ tự đúng của các Mặt trận từ năm 1930 đến 1946 là gì?",
+         ["1930 Hội Phản đế Đồng minh → 1936 MT Nhân dân phản đế ĐD → 1938 MT Dân chủ ĐD → 1939 MT Dân tộc thống nhất phản đế ĐD → 1941 Việt Minh → 1946 Liên Việt",
+          "1930 Việt Minh → 1936 MT Dân chủ → 1941 Hội Phản đế Đồng minh → 1946 Liên Việt",
+          "1930 Hội Phản đế Đồng minh → 1936 MT Dân chủ → 1938 MT Liên Việt → 1941 Việt Minh",
+          "1930 MT Dân tộc thống nhất → 1938 Việt Minh → 1941 MT Dân chủ → 1946 Liên Việt"],
+         "Nhớ theo mốc năm: 1930 Phản đế Đồng minh → 1936 Nhân dân phản đế → 1938 Dân chủ → 1939 Dân tộc thống nhất phản đế → 1941 Việt Minh → 1946 Liên Việt."),
+        ("ch3", "Đối ngoại & KT", "Đại hội nào đưa ra phương châm đối ngoại: “Việt Nam sẵn sàng là bạn, là đối tác tin cậy của các nước trong cộng đồng quốc tế…”?",
+         ["Đại hội đại biểu toàn quốc lần thứ IX (2001)",
+          "Đại hội đại biểu toàn quốc lần thứ XI (2011)",
+          "Đại hội đại biểu toàn quốc lần thứ VII (1991)",
+          "Đại hội đại biểu toàn quốc lần thứ X (2006)"],
+         "Mẹo nhớ không nhầm: Đại hội IX = “sẵn sàng là bạn, là đối tác tin cậy”; Đại hội XI (2011) nâng lên = “là bạn, đối tác tin cậy và thành viên có trách nhiệm”."),
+        ("ch3", "Đối ngoại & KT", "Đại hội nào đưa ra mục tiêu đối ngoại: “Việt Nam là bạn, đối tác tin cậy và thành viên có trách nhiệm trong cộng đồng quốc tế…”?",
+         ["Đại hội đại biểu toàn quốc lần thứ XI (2011)",
+          "Đại hội đại biểu toàn quốc lần thứ IX (2001)",
+          "Đại hội đại biểu toàn quốc lần thứ X (2006)",
+          "Đại hội đại biểu toàn quốc lần thứ VI (1986)"],
+         "Đại hội XI (2011) khẳng định Việt Nam “là bạn, đối tác tin cậy và thành viên có trách nhiệm”."),
+        ("ch3", "Đối ngoại & KT", "Điểm khác nhau về vai trò kinh tế tư nhân giữa Đại hội IX và Đại hội X là gì?",
+         ["Đại hội IX: thành phần quan trọng của kinh tế quốc dân; Đại hội X: một trong những động lực của nền kinh tế",
+          "Đại hội IX: một trong những động lực của nền kinh tế; Đại hội X: chưa thừa nhận kinh tế tư nhân",
+          "Đại hội IX: ưu tiên công nghiệp nặng; Đại hội X: tập trung nông nghiệp",
+          "Cả Đại hội IX và X đều coi kinh tế tư nhân giữ vai trò chủ đạo"],
+         "Đại hội IX: thành phần quan trọng → Đại hội X nâng tầm: một trong những động lực của nền kinh tế."),
+        ("ch3", "Hội nghị khóa X", "Nghị quyết “Tăng cường sự lãnh đạo của Đảng đối với công tác phòng, chống tham nhũng, lãng phí” được ban hành tại hội nghị nào?",
+         ["Hội nghị Trung ương 3 khóa X (8/2006)",
+          "Hội nghị Trung ương 6 khóa X (1/2008)",
+          "Hội nghị Trung ương 4 khóa X (2/2007)",
+          "Hội nghị Trung ương 8 khóa V (6/1985)"],
+         "Hội nghị TW 3 khóa X (8/2006) chuyên đề về phòng, chống tham nhũng, lãng phí. (Còn TW 4 khóa X tháng 2/2007 là Nghị quyết 09 về Chiến lược biển.)"),
+        ("ch3", "Hội nghị khóa X", "Hội nghị Trung ương 6 khóa X (1/2008) ban hành 3 nghị quyết lớn về những lĩnh vực nào?",
+         ["Xây dựng giai cấp công nhân; Hoàn thiện thể chế KTTT định hướng XHCN; Nâng cao năng lực tổ chức cơ sở đảng",
+          "Phòng chống tham nhũng; Chiến lược biển 09; Khoán 10 nông nghiệp",
+          "Đổi mới giáo dục; Xóa bao cấp giá–lương–tiền; Luật Đầu tư nước ngoài",
+          "Tổng kết kháng chiến chống Mỹ; Thống nhất đất nước; Đổi tên Đảng"],
+         "Hội nghị TW 6 khóa X (1/2008) tập trung 3 trụ cột: giai cấp công nhân, thể chế KTTT định hướng XHCN, và tổ chức cơ sở đảng."),
+        ("ch3", "Hội nghị khóa X", "Nghị quyết về Chiến lược biển Việt Nam (Hội nghị TW 4 khóa X, 2007) mang số mấy?",
+         ["Nghị quyết số 09",
+          "Nghị quyết số 10",
+          "Nghị quyết số 06",
+          "Nghị quyết số 15"],
+         "Chiến lược biển Việt Nam = Nghị quyết số 09 (Hội nghị TW 4 khóa X, 2007). Đừng nhầm với Nghị quyết 10 khóa VI (Khoán 10)!"),
+    ]
+
+    quizzes: list[dict[str, Any]] = []
+    for idx, (ch_id, cat, q, opts, exp) in enumerate(raw_items, 1):
+        shuffled, ans_idx = deterministic_shuffle(opts, f"quiz-{idx}-{q}")
+        quizzes.append(
+            {
+                "id": f"q-{idx:03d}",
+                "chapterId": ch_id,
+                "category": cat,
+                "question": q,
+                "options": shuffled,
+                "correctIndex": ans_idx,
+                "explanation": exp,
+            }
+        )
+    return quizzes
+
+
+# ---------------------------------------------------------------------------
+# 5. Crisp Reflex Match Game Pairs (by chapter + "tricky" Siêu Dễ Nhầm)
+# ---------------------------------------------------------------------------
+
+def build_match_pairs() -> list[dict[str, Any]]:
+    raw_pairs: list[tuple[str, bool, str, str]] = [
+        # (chapterId, isTricky, left_cue, right_answer)
+        # --- Chương I ---
+        ("ch1", False, "1/9/1858", "Pháp nổ súng xâm lược VN tại Sơn Trà (Đà Nẵng)"),
+        ("ch1", False, "6/6/1884", "Hiệp ước Patơnốt — Nhà Nguyễn đầu hàng Pháp"),
+        ("ch1", True, "Khai thác thuộc địa lần 1 & lần 2", "Lần 1: 1897–1914 • Lần 2: 1919–1929"),
+        ("ch1", False, "Khởi nghĩa Hương Khê", "Diễn ra lâu nhất & điển hình nhất Cần Vương"),
+        ("ch1", False, "Phong trào Đông Du (Phan Bội Châu)", "Xu hướng bạo động, dựa Nhật đuổi Pháp"),
+        ("ch1", False, "Phong trào Duy Tân (Phan Châu Trinh)", "Xu hướng cải cách: khai dân trí, chấn dân khí"),
+        ("ch1", False, "Khởi nghĩa Yên Bái (Nguyễn Thái Học)", "Khẩu hiệu: Không thành công cũng thành nhân"),
+        ("ch1", False, "Tháng 7/1920", "Nguyễn Ái Quốc đọc Luận cương Lênin → tìm ra con đường cứu nước"),
+        ("ch1", False, "Đường cách mệnh (1927)", "Cuốn sách chính trị đầu tiên của CM Việt Nam"),
+        ("ch1", False, "Báo Thanh niên (6/1925)", "Đánh dấu sự ra đời của báo chí CM Việt Nam"),
+        ("ch1", False, "Đông Dương Cộng sản Đảng (6/1929)", "Cờ đỏ búa liềm, cơ quan ngôn luận: báo Búa liềm"),
+        ("ch1", False, "An Nam Cộng sản Đảng (11/1929)", "Thành lập tại Sài Gòn, Tạp chí Bônsơvích"),
+        ("ch1", True, "Cương lĩnh chính trị đầu tiên (2/1930)", "Chống đế quốc, giành độc lập lên hàng đầu"),
+        ("ch1", True, "Hội nghị TW lần thứ nhất (10/1930)", "Đổi tên thành ĐCS Đông Dương, bầu Trần Phú làm TBT"),
+        ("ch1", True, "Luận cương chính trị (10/1930)", "Đặt ngang hàng 2 nhiệm vụ, nặng đấu tranh giai cấp"),
+        ("ch1", True, "18/11/1930 — Hội Phản đế Đồng minh", "Tổ chức Mặt trận đầu tiên của CM Việt Nam"),
+        ("ch1", True, "Đại hội I (3/1935, Ma Cao)", "Phục hồi hệ thống tổ chức Đảng, bầu Lê Hồng Phong làm TBT"),
+        ("ch1", False, "Cuốn Tự chỉ trích (1939)", "Tổng Bí thư Nguyễn Văn Cừ viết"),
+        ("ch1", True, "Hội nghị TW 8 (5/1941, Nguyễn Ái Quốc)", "Đặt giải phóng dân tộc lên hàng đầu, lập Việt Minh, bầu Trường Chinh"),
+        ("ch1", False, "Đề cương văn hóa Việt Nam (1943)", "3 nguyên tắc: Dân tộc – Khoa học – Đại chúng"),
+        ("ch1", False, "22/12/1944 (Cao Bằng)", "Thành lập Đội Việt Nam Tuyên truyền Giải phóng quân"),
+        ("ch1", False, "Chỉ thị 12/3/1945", "Nhật – Pháp bắn nhau → kẻ thù duy nhất: phát xít Nhật"),
+        ("ch1", True, "Hội nghị Tân Trào (14–15/8/1945)", "3 nguyên tắc khởi nghĩa: Tập trung – Thống nhất – Kịp thời"),
+        ("ch1", False, "Tác phẩm Lịch sử nước ta (1942)", "Hồ Chí Minh dự báo: “Năm 1945 Việt Nam độc lập”"),
+
+        # --- Chương II ---
+        ("ch2", False, "Phiên họp Chính phủ đầu tiên (3/9/1945)", "Diệt giặc đói, diệt giặc dốt, diệt giặc ngoại xâm"),
+        ("ch2", True, "Chỉ thị Kháng chiến kiến quốc (25/11/1945)", "Kẻ thù chính là thực dân Pháp xâm lược"),
+        ("ch2", True, "Sách lược 9/1945 – trước 3/1946", "Hòa hoãn với quân Tưởng để đánh Pháp ở miền Nam"),
+        ("ch2", False, "Ngày 6/1/1946", "Tổng tuyển cử đầu tiên (>89% cử tri đi bầu)"),
+        ("ch2", True, "Hiệp định Sơ bộ (6/3/1946)", "15.000 quân Pháp ra Bắc thay Tưởng, rút dần trong 5 năm"),
+        ("ch2", False, "Ngày 9/11/1946", "Thông qua Hiến pháp đầu tiên (Hiến pháp 1946)"),
+        ("ch2", False, "18–19/12/1946 (Vạn Phúc & Pháo đài Láng)", "Phát động Toàn quốc kháng chiến chống Pháp"),
+        ("ch2", False, "Đường lối kháng chiến chống Pháp", "Toàn dân, toàn diện, lâu dài, dựa vào sức mình là chính"),
+        ("ch2", False, "Chiến dịch Biên giới Thu Đông 1950", "Chiến dịch lớn đầu tiên quân ta chủ động mở"),
+        ("ch2", True, "Đại hội II (2/1951, Tuyên Quang)", "“Đại hội kháng chiến kiến quốc” — Đảng Lao động VN, Trường Chinh TBT"),
+        ("ch2", False, "Chiến dịch Điện Biên Phủ (13/3–7/5/1954)", "Phương châm “đánh chắc, tiến chắc” — thiên sử vàng"),
+        ("ch2", False, "Hiệp định Giơnevơ (21/7/1954)", "Văn bản pháp lý quốc tế đầu tiên công nhận quyền dân tộc 3 nước ĐD"),
+        ("ch2", True, "Hội nghị TW 15 (1/1959)", "Dùng bạo lực CM ở miền Nam → dẫn tới Đồng khởi 1960"),
+        ("ch2", True, "Đường 559 & Đường 759", "Đường bộ: 19/5/1959 • Đường biển: 23/10/1961"),
+        ("ch2", False, "20/12/1960 (Tây Ninh)", "Thành lập Mặt trận DTGPMNVN (Luật sư Nguyễn Hữu Thọ)"),
+        ("ch2", True, "Đại hội III (9/1960, Hà Nội)", "2 chiến lược: Miền Bắc quyết định nhất, Miền Nam quyết định trực tiếp"),
+        ("ch2", True, "Chiến tranh đặc biệt (1961–1965)", "Cố vấn + vũ khí Mỹ + quân VNCH; trực thăng vận, ấp chiến lược"),
+        ("ch2", True, "Chiến tranh cục bộ (1965–1968)", "Quân chiến đấu Mỹ trực tiếp tham chiến làm chủ yếu"),
+        ("ch2", True, "Việt Nam hóa chiến tranh (từ 1969)", "Học thuyết Níchxơn: dùng người Việt đánh người Việt"),
+        ("ch2", False, "Tết Mậu Thân 1968", "Phá sản Chiến tranh cục bộ, buộc Mỹ đàm phán Paris"),
+        ("ch2", False, "12 ngày đêm cuối năm 1972", "Trận “Điện Biên Phủ trên không” đánh bại B52 Mỹ"),
+        ("ch2", False, "10/3 – 30/4/1975 (55 ngày đêm)", "Tổng tiến công Xuân 1975 (Tây Nguyên → Chiến dịch Hồ Chí Minh)"),
+
+        # --- Chương III ---
+        ("ch3", False, "Quốc hội thống nhất (24/6–3/7/1976)", "Đổi tên nước CHXHCN Việt Nam; Tôn Đức Thắng Chủ tịch nước"),
+        ("ch3", True, "Đại hội IV (12/1976, Hà Nội)", "“Đại hội toàn thắng” — đổi tên Đảng CSVN, Lê Duẩn TBT, ưu tiên CN nặng"),
+        ("ch3", True, "Hội nghị TW 6 khóa IV (8/1979)", "Bước đột phá thứ nhất về đổi mới kinh tế"),
+        ("ch3", True, "Đại hội V (3/1982, Hà Nội)", "2 nhiệm vụ chiến lược (xây dựng & bảo vệ TQ), tập trung nông nghiệp"),
+        ("ch3", True, "Hội nghị TW 8 khóa V (6/1985)", "Bước đột phá thứ hai: xóa bao cấp, lấy Giá–Lương–Tiền làm khâu đột phá"),
+        ("ch3", True, "Hội nghị Bộ Chính trị khóa V (8/1986)", "Bước đột phá thứ ba — quyết định ra đời đường lối Đổi mới"),
+        ("ch3", True, "Đại hội VI (12/1986, Hà Nội)", "Khởi xướng Đổi mới toàn diện, Nguyễn Văn Linh TBT, “lấy dân làm gốc”"),
+        ("ch3", True, "Nghị quyết 10 khóa VI (4/1988)", "Khoán 10 — đổi mới quản lý kinh tế nông nghiệp"),
+        ("ch3", True, "Đại hội VII (1991, Hà Nội)", "Cương lĩnh 1991, lần đầu nêu tư tưởng HCM là nền tảng tư tưởng"),
+        ("ch3", True, "Đại hội IX (2001)", "Đối ngoại “sẵn sàng là bạn…” • KT tư nhân là thành phần quan trọng"),
+        ("ch3", True, "Đại hội X (2006)", "KT tư nhân là một trong những động lực của nền kinh tế"),
+        ("ch3", True, "Đại hội XI (2011)", "Đối ngoại “là bạn, đối tác tin cậy và thành viên có trách nhiệm”"),
+        ("ch3", True, "Hội nghị TW 3 khóa X (8/2006)", "Tăng cường lãnh đạo phòng, chống tham nhũng, lãng phí"),
+        ("ch3", True, "Hội nghị TW 4 khóa X (2/2007)", "Nghị quyết số 09 về Chiến lược biển Việt Nam"),
+        ("ch3", True, "Hội nghị TW 6 khóa X (1/2008)", "3 NQ lớn: Giai cấp công nhân, thể chế KTTT XHCN, tổ chức cơ sở đảng"),
+    ]
+
+    return [
+        {
+            "id": f"m-{i:03d}",
+            "chapterId": ch,
+            "isTricky": tricky,
+            "left": left,
+            "right": right,
+        }
+        for i, (ch, tricky, left, right) in enumerate(raw_pairs, 1)
+    ]
+
+
+# ---------------------------------------------------------------------------
+# 6. Visual Timeline & Anti-Confusion Comparison Matrices
+# ---------------------------------------------------------------------------
+
+def build_timeline() -> list[dict[str, Any]]:
+    return [
+        {
+            "eraId": "era-1",
+            "eraTitle": "Giai đoạn 1: Trước khi có Đảng & Thành lập Đảng (1858–1930)",
+            "color": "#FF7AA2",
+            "emoji": "🌱",
+            "events": [
+                {"year": "1/9/1858", "title": "Pháp xâm lược Việt Nam", "detail": "Nổ súng tại bán đảo Sơn Trà (Đà Nẵng). Đến 6/6/1884 ký Hiệp ước Patơnốt, nhà Nguyễn đầu hàng."},
+                {"year": "1897–1929", "title": "2 cuộc khai thác thuộc địa", "detail": "Lần 1 (1897–1914), Lần 2 (1919–1929) → xuất hiện giai cấp công nhân, tư sản, tiểu tư sản."},
+                {"year": "6/1911", "title": "Nguyễn Tất Thành ra đi tìm đường cứu nước", "detail": "Nghiên cứu CM Pháp/Mỹ (không tới nơi) → CM Tháng Mười Nga 1917 (đến nơi)."},
+                {"year": "7/1920", "title": "Đọc Luận cương Lênin", "detail": "Tìm thấy con đường cách mạng vô sản; 12/1920 bỏ phiếu gia nhập Quốc tế Cộng sản tại Đại hội Tua."},
+                {"year": "6/1925", "title": "Hội Việt Nam Cách mạng Thanh niên", "detail": "Thành lập tại Quảng Châu, ra Báo Thanh niên (khai sinh báo chí CM Việt Nam). Năm 1927 xuất bản Đường cách mệnh."},
+                {"year": "1929", "title": "3 tổ chức cộng sản ra đời", "detail": "Đông Dương CS Đảng (6/1929, báo Búa liềm), An Nam CS Đảng (11/1929, tạp chí Bônsơvích), Đông Dương CS Liên đoàn (12/1929)."},
+                {"year": "2/1930", "title": "Thành lập Đảng Cộng sản Việt Nam", "detail": "Nguyễn Ái Quốc hợp nhất tại Cửu Long (Hồng Kông), thông qua Cương lĩnh chính trị đầu tiên (chống đế quốc lên hàng đầu)."},
+            ],
+        },
+        {
+            "eraId": "era-2",
+            "eraTitle": "Giai đoạn 2: Đấu tranh giành chính quyền (1930–1945)",
+            "color": "#FF9F1C",
+            "emoji": "⚡",
+            "events": [
+                {"year": "10/1930", "title": "Hội nghị TW lần thứ nhất (Hương Cảng)", "detail": "Đổi tên thành Đảng Cộng sản Đông Dương, thông qua Luận cương chính trị, bầu Trần Phú làm Tổng Bí thư đầu tiên."},
+                {"year": "18/11/1930", "title": "Hội Phản đế Đồng minh", "detail": "Tổ chức Mặt trận đầu tiên do Đảng thành lập."},
+                {"year": "3/1935", "title": "Đại hội I của Đảng (Ma Cao)", "detail": "Đánh dấu phục hồi hệ thống tổ chức của Đảng, bầu Lê Hồng Phong làm Tổng Bí thư."},
+                {"year": "1936–1939", "title": "Phong trào Dân chủ", "detail": "Đấu tranh chính trị công khai/nửa công khai; 3/1938 lập Mặt trận Dân chủ Đông Dương, bầu Nguyễn Văn Cừ làm TBT (viết Tự chỉ trích 1939)."},
+                {"year": "11/1939", "title": "Hội nghị TW 6 (Bà Điểm)", "detail": "Bước chuyển hướng chiến lược đầu tiên: tạm gác cách mạng ruộng đất, lập Mặt trận Dân tộc thống nhất phản đế Đông Dương."},
+                {"year": "5/1941", "title": "Hội nghị TW 8 (Nguyễn Ái Quốc chủ trì)", "detail": "Hoàn chỉnh chuyển hướng: đặt giải phóng dân tộc lên hàng đầu, lập Mặt trận Việt Minh, bầu Trường Chinh làm TBT."},
+                {"year": "22/12/1944", "title": "Đội VN Tuyên truyền Giải phóng quân", "detail": "Thành lập tại Cao Bằng (Võ Nguyên Giáp tổ chức) theo Chỉ thị của Hồ Chí Minh (cương lĩnh quân sự tóm tắt)."},
+                {"year": "12/3/1945", "title": "Chỉ thị Nhật – Pháp bắn nhau", "detail": "Sau đảo chính 9/3/1945, xác định kẻ thù duy nhất là phát xít Nhật, phát động cao trào kháng Nhật cứu nước."},
+                {"year": "8/1945", "title": "Tổng khởi nghĩa Cách mạng Tháng Tám", "detail": "14–15/8 Hội nghị toàn quốc Tân Trào (Tập trung–Thống nhất–Kịp thời); 16/8 Đại hội quốc dân; 2/9 Tuyên ngôn Độc lập."},
+            ],
+        },
+        {
+            "eraId": "era-3",
+            "eraTitle": "Giai đoạn 3: Hai cuộc kháng chiến chống Pháp & chống Mỹ (1945–1975)",
+            "color": "#2EC4B6",
+            "emoji": "🔥",
+            "events": [
+                {"year": "25/11/1945", "title": "Chỉ thị Kháng chiến kiến quốc", "detail": "Kẻ thù chính là thực dân Pháp; 6/1/1946 Tổng tuyển cử; 6/3/1946 Hiệp định Sơ bộ (Hòa để tiến); 9/11/1946 Hiến pháp 1946."},
+                {"year": "19/12/1946", "title": "Toàn quốc kháng chiến chống Pháp", "detail": "20h03 pháo đài Láng nổ súng; đường lối toàn dân, toàn diện, lâu dài, dựa vào sức mình là chính."},
+                {"year": "Thu Đông 1950", "title": "Chiến dịch Biên giới 1950", "detail": "Chiến dịch tiến công lớn đầu tiên ta chủ động mở, kết thúc thời kỳ chiến đấu trong vòng vây."},
+                {"year": "2/1951", "title": "Đại hội II (Tuyên Quang)", "detail": "“Đại hội kháng chiến kiến quốc” — lấy tên Đảng Lao động Việt Nam, Trường Chinh làm TBT, thông qua Chính cương 1951."},
+                {"year": "7/5/1954", "title": "Chiến thắng Điện Biên Phủ & Giơnevơ", "detail": "Phương châm “đánh chắc, tiến chắc”; 21/7/1954 ký Hiệp định Giơnevơ (Mỹ không ký nhưng cam kết tôn trọng)."},
+                {"year": "1/1959", "title": "Hội nghị TW 15 & Đường 559", "detail": "Chuyển cách mạng miền Nam sang bạo lực cách mạng → 17/1/1960 Đồng khởi Bến Tre → 20/12/1960 Mặt trận DTGPMNVN."},
+                {"year": "9/1960", "title": "Đại hội III (Hà Nội)", "detail": "2 chiến lược: Miền Bắc CNXH (quyết định nhất), Miền Nam CMDTDCND (quyết định trực tiếp); Kế hoạch 5 năm lần I (1961–1965)."},
+                {"year": "1961–1973", "title": "Đánh bại 3 chiến lược chiến tranh của Mỹ", "detail": "Chiến tranh đặc biệt (1961–1965) → Chiến tranh cục bộ (Tết Mậu Thân 1968) → Việt Nam hóa & Điện Biên Phủ trên không (12/1972)."},
+                {"year": "30/4/1975", "title": "Đại thắng mùa Xuân 1975", "detail": "55 ngày đêm (10/3–30/4/1975): mở màn Tây Nguyên, kết thúc bằng Chiến dịch Hồ Chí Minh (11h30 cắm cờ Dinh Độc Lập)."},
+            ],
+        },
+        {
+            "eraId": "era-4",
+            "eraTitle": "Giai đoạn 4: Thống nhất, Đổi mới & Hội nhập (1975–2011)",
+            "color": "#4CC9F0",
+            "emoji": "🚀",
+            "events": [
+                {"year": "7/1976", "title": "Thống nhất nước CHXHCN Việt Nam", "detail": "Quốc hội khóa VI họp tại Hà Nội, bầu Tôn Đức Thắng làm Chủ tịch nước, đổi tên Sài Gòn thành TP. Hồ Chí Minh."},
+                {"year": "12/1976", "title": "Đại hội IV (“Đại hội toàn thắng”)", "detail": "Đổi tên thành Đảng Cộng sản Việt Nam, bầu Lê Duẩn làm TBT, ưu tiên công nghiệp nặng."},
+                {"year": "8/1979", "title": "Hội nghị TW 6 khóa IV — Đột phá 1", "detail": "Bước đột phá thứ nhất tìm tòi đổi mới kinh tế."},
+                {"year": "3/1982", "title": "Đại hội V (Hà Nội)", "detail": "2 nhiệm vụ chiến lược (xây dựng CNXH & bảo vệ Tổ quốc), tập trung mặt trận nông nghiệp, bầu lại Lê Duẩn làm TBT."},
+                {"year": "6/1985 & 8/1986", "title": "Đột phá 2 & Đột phá 3", "detail": "TW 8 khóa V (6/1985): xóa bao cấp, Giá–Lương–Tiền → Bộ Chính trị khóa V (8/1986): quyết định ra đời đường lối Đổi mới."},
+                {"year": "12/1986", "title": "Đại hội VI — Khởi xướng Đổi mới", "detail": "Bầu Nguyễn Văn Linh làm TBT, rút 4 bài học (“lấy dân làm gốc”). Năm 1988: Luật Đầu tư nước ngoài & Nghị quyết 10 (Khoán 10)."},
+                {"year": "1991", "title": "Đại hội VII — Cương lĩnh 1991", "detail": "“Trí tuệ – đổi mới, dân chủ – kỷ cương – đoàn kết”; lần đầu khẳng định tư tưởng Hồ Chí Minh cùng chủ nghĩa Mác–Lênin là nền tảng tư tưởng."},
+                {"year": "2001–2011", "title": "Đại hội IX, X, XI & Các Hội nghị khóa X", "detail": "ĐH IX (2001): “sẵn sàng là bạn”, KT tư nhân quan trọng; ĐH X (2006): KT tư nhân là động lực, TW 3 chống tham nhũng, TW 4 NQ 09 biển, TW 6 3 NQ lớn; ĐH XI (2011): “thành viên có trách nhiệm”."},
+            ],
+        },
+    ]
+
+
+def build_comparisons() -> list[dict[str, Any]]:
+    return [
+        {
+            "id": "cmp-congress",
+            "title": "1. Bảng chống nhầm: Đổi tên Đảng & Các kỳ Đại hội (1930 → 2011)",
+            "emoji": "🏛️",
+            "headers": ["Mốc / Sự kiện", "Tên Đảng", "Tổng Bí thư", "Từ khóa nhớ phản xạ"],
+            "rows": [
+                ["Thành lập (2/1930)", "Đảng Cộng sản Việt Nam", "Nguyễn Ái Quốc chủ trì", "Cương lĩnh đầu tiên — chống đế quốc lên hàng đầu"],
+                ["Hội nghị TW 1 (10/1930)", "Đổi → ĐCS Đông Dương", "Trần Phú (TBT đầu tiên)", "Luận cương 10/1930 — đừng nhầm sang Đại hội I!"],
+                ["Đại hội I (3/1935, Ma Cao)", "ĐCS Đông Dương", "Lê Hồng Phong", "Phục hồi hệ thống tổ chức của Đảng"],
+                ["Đại hội II (2/1951, Tuyên Quang)", "Đổi → Đảng Lao động VN", "Trường Chinh (HCM Chủ tịch)", "“Đại hội kháng chiến kiến quốc”, tách 3 Đảng ĐD"],
+                ["Đại hội III (9/1960, Hà Nội)", "Đảng Lao động VN", "Lê Duẩn (Bí thư thứ I)", "2 chiến lược: Miền Bắc quyết định nhất, Miền Nam trực tiếp"],
+                ["Đại hội IV (12/1976, Hà Nội)", "Đổi → ĐCS Việt Nam", "Lê Duẩn", "“Đại hội toàn thắng”, ưu tiên công nghiệp nặng"],
+                ["Đại hội V (3/1982, Hà Nội)", "ĐCS Việt Nam", "Lê Duẩn", "2 nhiệm vụ chiến lược, tập trung nông nghiệp"],
+                ["Đại hội VI (12/1986, Hà Nội)", "ĐCS Việt Nam", "Nguyễn Văn Linh", "Khởi xướng Đổi mới toàn diện, “lấy dân làm gốc”"],
+                ["Đại hội VII (1991, Hà Nội)", "ĐCS Việt Nam", "Đỗ Mười", "Cương lĩnh 1991, lần đầu nêu tư tưởng Hồ Chí Minh"],
+                ["Đại hội IX (2001) & X (2006)", "ĐCS Việt Nam", "Nông Đức Mạnh", "ĐH IX: “sẵn sàng là bạn”, KT tư nhân quan trọng → ĐH X: động lực"],
+                ["Đại hội XI (2011)", "ĐCS Việt Nam", "Nguyễn Phú Trọng", "Cương lĩnh bổ sung 2011; đối ngoại “thành viên có trách nhiệm”"],
+            ],
+        },
+        {
+            "id": "cmp-cuonglinh",
+            "title": "2. So sánh: Cương lĩnh đầu tiên (2/1930) vs Luận cương chính trị (10/1930)",
+            "emoji": "⚖️",
+            "headers": ["Tiêu chí", "Cương lĩnh đầu tiên (2/1930 — NAQ)", "Luận cương chính trị (10/1930 — Trần Phú)"],
+            "rows": [
+                ["Nhiệm vụ hàng đầu", "Chống đế quốc, giành độc lập lên hàng đầu", "Đặt ngang hàng chống đế quốc & chống phong kiến (nặng ruộng đất)"],
+                ["Lực lượng / Động lực", "Công – nông là chính; lôi kéo tiểu tư sản, trí thức, trung nông, trung lập phú nông/địa chủ nhỏ (sáng tạo!)", "Chỉ giới hạn động lực ở công nhân và nông dân"],
+                ["Mâu thuẫn chủ yếu", "Nắm đúng mâu thuẫn dân tộc là chủ yếu", "Chưa nêu rõ mâu thuẫn chủ yếu dân tộc, ảnh hưởng tả khuynh"],
+                ["Điểm giống nhau", "Phương hướng đi lên xã hội cộng sản; bạo lực cách mạng; Đảng lãnh đạo; gắn với CM thế giới", "Giữ nguyên tính chất CM tư sản dân quyền & vai trò lãnh đạo của Đảng"],
+            ],
+        },
+        {
+            "id": "cmp-fronts",
+            "title": "3. Chuỗi các Mặt trận dân tộc thống nhất (1930 → 1946)",
+            "emoji": "🤝",
+            "headers": ["Năm", "Tên Mặt trận", "Mục tiêu / Đặc điểm nhớ nhanh"],
+            "rows": [
+                ["18/11/1930", "Hội Phản đế Đồng minh", "Tổ chức Mặt trận ĐẦU TIÊN của cách mạng Việt Nam"],
+                ["1936", "Mặt trận Nhân dân phản đế Đông Dương", "Chống phát xít, chống chiến tranh, đòi dân sinh dân chủ"],
+                ["3/1938", "Mặt trận Dân chủ Đông Dương", "Tập hợp rộng rãi đấu tranh công khai, nửa công khai (TBT Nguyễn Văn Cừ)"],
+                ["11/1939", "Mặt trận Dân tộc thống nhất phản đế ĐD", "Hội nghị Bà Điểm — giải phóng dân tộc, chống Pháp"],
+                ["5/1941", "Mặt trận Việt Minh (VN Độc lập Đồng minh)", "Hội nghị TW 8 — các hội quần chúng đều mang tên “Cứu quốc”"],
+                ["1946", "Mặt trận Liên Việt (Hội Liên hiệp Quốc dân VN)", "Huỳnh Thúc Kháng Hội trưởng, Tôn Đức Thắng Hội phó"],
+            ],
+        },
+        {
+            "id": "cmp-uswar",
+            "title": "4. Ba chiến lược chiến tranh của Mỹ ở miền Nam (1961 → 1975)",
+            "emoji": "🎯",
+            "headers": ["Chiến lược", "Giai đoạn", "Lực lượng & Thủ đoạn chính", "Bước ngoặt đánh bại"],
+            "rows": [
+                ["Chiến tranh đặc biệt", "1961–1965", "Cố vấn + vũ khí Mỹ + quân VNCH; “trực thăng vận”, “thiết xa vận”, 17.000 ấp chiến lược", "Chiến thắng Ấp Bắc (2/1/1963) & phá ấp chiến lược"],
+                ["Chiến tranh cục bộ", "1965–1968", "Quân Mỹ & đồng minh trực tiếp tham chiến làm chủ yếu; đánh phá miền Bắc (sự kiện Vịnh Bắc Bộ 5/8/1964)", "Tổng tiến công Tết Mậu Thân 1968 → Mỹ đàm phán Paris"],
+                ["Việt Nam hóa chiến tranh", "1969–1975", "Học thuyết Níchxơn: “dùng người Việt đánh người Việt”; đánh phá miền Bắc lần 2 (1972)", "Điện Biên Phủ trên không (12/1972) & Đại thắng 30/4/1975"],
+            ],
+        },
+        {
+            "id": "cmp-doimoi",
+            "title": "5. Ba bước đột phá Đổi mới (1979–1986) & Các Hội nghị khóa X",
+            "emoji": "💡",
+            "headers": ["Hội nghị", "Thời gian", "Nội dung cốt lõi (cực hay ra trắc nghiệm!)"],
+            "rows": [
+                ["Hội nghị TW 6 khóa IV", "8/1979", "Bước đột phá thứ nhất về đổi mới kinh tế"],
+                ["Hội nghị TW 8 khóa V", "6/1985", "Bước đột phá thứ hai: xóa cơ chế bao cấp, lấy Giá–Lương–Tiền làm khâu đột phá"],
+                ["Hội nghị Bộ Chính trị khóa V", "8/1986", "Bước đột phá thứ ba — quyết định trực tiếp sự ra đời đường lối Đổi mới"],
+                ["Nghị quyết 10 khóa VI", "4/1988", "Khoán 10 — đổi mới quản lý kinh tế nông nghiệp"],
+                ["Hội nghị TW 3 khóa X", "8/2006", "Tăng cường sự lãnh đạo của Đảng về phòng, chống tham nhũng, lãng phí"],
+                ["Hội nghị TW 4 khóa X", "2/2007", "Nghị quyết số 09 về Chiến lược biển Việt Nam"],
+                ["Hội nghị TW 6 khóa X", "1/2008", "3 NQ lớn: Giai cấp công nhân • Thể chế KTTT định hướng XHCN • Tổ chức cơ sở đảng"],
+            ],
+        },
+    ]
+
+
+def main() -> None:
+    if not SOURCE_DOCX.exists():
+        raise FileNotFoundError(f"Missing source docx: {SOURCE_DOCX}")
+
+    paragraphs = read_docx_paragraphs(SOURCE_DOCX)
+    cards, card_report = build_flashcards(paragraphs)
+    quizzes = build_curated_quizzes()
+    match_pairs = build_match_pairs()
+    timeline = build_timeline()
+    comparisons = build_comparisons()
+
     chapters = []
     for cid in ("ch1", "ch2", "ch3"):
         ch_cards = [c for c in cards if c["chapterId"] == cid]
+        ch_quizzes = [q for q in quizzes if q["chapterId"] == cid]
+        ch_pairs = [m for m in match_pairs if m["chapterId"] == cid]
         chapters.append(
             {
                 **CHAPTER_META[cid],
                 "cardCount": len(ch_cards),
                 "yellowCardCount": sum(1 for c in ch_cards if c["hasYellowHighlight"]),
+                "quizCount": len(ch_quizzes),
+                "matchCount": len(ch_pairs),
             }
         )
 
-    deck = {
+    study_data = {
         "meta": {
-            "title": "Flashcards Lịch sử Đảng Cộng sản Việt Nam (PTIT)",
+            "title": "LSĐ PTIT • Ôn Tập Phản Xạ",
             "sourceFile": "LSĐ.docx",
-            "attribution": "Bản quyền trí tuệ tài liệu gốc thuộc về chị Văn Thị Mai Linh - D23 CNTT PTIT - CLB Lập Trình PTIT",
+            "attribution": "Bản quyền trí tuệ tài liệu gốc LSĐ.docx thuộc về chị Văn Thị Mai Linh - D23 CNTT PTIT - CLB Lập Trình PTIT",
             "generatedAt": datetime.now(timezone.utc).isoformat(),
             "totalCards": len(cards),
-            "totalSourceParagraphs": len(paragraphs),
             "yellowHighlightCards": sum(1 for c in cards if c["hasYellowHighlight"]),
-            "cardTypes": {
-                "cloze": sum(1 for c in cards if c["type"] == "cloze"),
-                "qa": sum(1 for c in cards if c["type"] == "qa"),
-                "concept": sum(1 for c in cards if c["type"] == "concept"),
-            },
+            "totalQuizzes": len(quizzes),
+            "totalMatchPairs": len(match_pairs),
         },
         "chapters": chapters,
         "cards": cards,
+        "quizzes": quizzes,
+        "matchPairs": match_pairs,
+        "timeline": timeline,
+        "comparisons": comparisons,
     }
 
-    missing = sorted(set(range(len(paragraphs))) - covered_indices)
     report = {
-        "sourceFile": str(SOURCE_DOCX.name),
-        "totalNonEmptyParagraphs": len(paragraphs),
-        "coveredParagraphs": len(covered_indices),
-        "structuralHeaderParagraphs": len(structural_paragraphs),
-        "missingParagraphIndices": missing,
-        "coveragePercent": round(len(covered_indices) / max(len(paragraphs), 1) * 100, 2),
-        "totalCards": len(cards),
+        **card_report,
+        "totalQuizzes": len(quizzes),
+        "totalMatchPairs": len(match_pairs),
+        "trickyMatchPairs": sum(1 for m in match_pairs if m["isTricky"]),
+        "timelineEras": len(timeline),
+        "comparisonTables": len(comparisons),
         "byChapter": {ch["id"]: ch["cardCount"] for ch in chapters},
-        "byType": deck["meta"]["cardTypes"],
-        "yellowCards": deck["meta"]["yellowHighlightCards"],
     }
-    return deck, report
-
-
-def main() -> None:
-    if not SOURCE_DOCX.exists():
-        raise FileNotFoundError(f"Source file not found: {SOURCE_DOCX}")
-
-    paragraphs = read_docx_paragraphs(SOURCE_DOCX)
-    deck, report = build_deck(paragraphs)
 
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     WEB_PUBLIC_DATA.mkdir(parents=True, exist_ok=True)
 
-    deck_path = PROCESSED_DIR / "flashcards.json"
-    report_path = PROCESSED_DIR / "extraction_report.json"
-    web_deck_path = WEB_PUBLIC_DATA / "flashcards.json"
+    data_json = json.dumps(study_data, ensure_ascii=False, indent=2)
+    (PROCESSED_DIR / "study_data.json").write_text(data_json, encoding="utf-8")
+    (WEB_PUBLIC_DATA / "study_data.json").write_text(data_json, encoding="utf-8")
+    (PROCESSED_DIR / "extraction_report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
 
-    deck_json = json.dumps(deck, ensure_ascii=False, indent=2)
-    deck_path.write_text(deck_json, encoding="utf-8")
-    web_deck_path.write_text(deck_json, encoding="utf-8")
-    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    # Remove old unused flashcards.json copies to keep data/ and web/ spotless
+    for old_file in (PROCESSED_DIR / "flashcards.json", WEB_PUBLIC_DATA / "flashcards.json"):
+        if old_file.exists():
+            old_file.unlink()
 
-    print(f"Extracted {report['totalCards']} flashcards from {report['totalNonEmptyParagraphs']} paragraphs.")
+    print(f"OK: {len(cards)} cards | {len(quizzes)} quizzes | {len(match_pairs)} match pairs | {len(timeline)} eras | {len(comparisons)} comparison tables")
     print(f"Coverage: {report['coveragePercent']}% (missing: {len(report['missingParagraphIndices'])})")
-    print(f"By chapter: {report['byChapter']}")
-    print(f"By type: {report['byType']}")
-    print(f"Yellow highlight cards: {report['yellowCards']}")
-    print(f"Written to: {deck_path} & {web_deck_path}")
 
 
 if __name__ == "__main__":

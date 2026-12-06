@@ -1,45 +1,55 @@
-# PTIT - Lịch sử Đảng (Flashcards & Ôn tập)
+# PTIT - Lịch sử Đảng (Ôn Tập Phản Xạ)
 
-Kho lưu trữ tài liệu, pipeline bóc tách dữ liệu và ứng dụng web localhost ôn tập **Lịch sử Đảng Cộng sản Việt Nam** (PTIT) kèm công cụ đối chiếu fact trực tiếp với file PDF giáo trình.
+Web ôn tập môn **Lịch sử Đảng Cộng sản Việt Nam** (PTIT) tối giản, tươi sáng, dễ nhớ nhanh với 4 chế độ học phản xạ:
+- **⚡ Trắc nghiệm 4 đáp án** (sát form thi PTIT, tự gom câu sai để ôn lại ngay)
+- **🧩 Match Game ghép cặp tốc độ** (5 cặp/ván, có **Bộ Siêu Dễ Nhầm**, đếm giây & kỷ lục)
+- **🃏 Flashcard tối giản** (368 thẻ chuẩn hóa từ `LSĐ.docx`, chế độ điền khuyết bôi vàng, chỉ 2 nút `Chưa nhớ` tự lặp sau 3 thẻ & `Đã nhớ`)
+- **🗺️ Dòng thời gian (1858 → 2011) & 5 Bảng So sánh Chống Nhầm**
+
+🌐 **Học online trực tiếp:** https://trieuwu.github.io/PTIT_LSD/
 
 ## Tài liệu nguồn & Bản quyền
 
-- `LSĐ.docx` — Tài liệu gốc dùng để trích xuất kiến thức và tạo bộ flashcard.  
+- `LSĐ.docx` — Tài liệu gốc dùng để trích xuất và chuẩn hóa dữ liệu ôn tập.  
   *Bản quyền trí tuệ thuộc về chị Văn Thị Mai Linh - D23 CNTT PTIT - CLB Lập Trình PTIT.*
 
-## Cấu trúc dự án
+## Cấu trúc thư mục
 
 ```text
 PTIT_LSD/
-├── LSĐ.docx                        # Tài liệu gốc
-├── data/                           # Lưu trữ & pipeline bóc tách dữ liệu (ETL)
+├── LSĐ.docx                                # Tài liệu gốc
+├── .github/workflows/deploy-pages.yml      # Tự động build & deploy lên GitHub Pages
+├── data/                                   # Lưu trữ & pipeline bóc tách chuẩn hóa dữ liệu
 │   ├── scripts/
-│   │   ├── extract_flashcards.py   # Bóc tách 100% nội dung + highlight bôi vàng -> JSON
-│   │   └── validate_deck.py        # Kiểm định độ phủ 100% & schema dữ liệu
+│   │   ├── extract_flashcards.py           # Bóc tách, sửa lỗi gõ & sinh Quiz/Match/Timeline
+│   │   └── validate_deck.py                # Kiểm định 100% độ phủ & schema dữ liệu
 │   ├── processed/
-│   │   ├── flashcards.json         # 375 flashcard đã chuẩn hóa (199 thẻ bôi vàng)
-│   │   └── extraction_report.json  # Báo cáo thống kê bóc tách
+│   │   ├── study_data.json                 # Dữ liệu ôn tập hợp nhất đã chuẩn hóa
+│   │   └── extraction_report.json          # Báo cáo thống kê
 │   └── README.md
-└── web/                            # Mã nguồn ứng dụng web localhost (React + TypeScript + Vite)
-    ├── public/data/flashcards.json # Dữ liệu đồng bộ tự động từ data/processed/
-    ├── src/                        # Kiến trúc feature-based (deck, study, pdf-checker)
+└── web/                                    # Mã nguồn Web App (React + TypeScript + Vite)
+    ├── public/data/study_data.json         # Bản đồng bộ từ data/processed/
+    ├── src/
+    │   ├── app/                            # App shell gọn nhẹ
+    │   ├── features/                       # quiz/, match/, study/, timeline/, deck/
+    │   ├── hooks/                          # useLocalStorage
+    │   ├── services/                       # deckService
+    │   ├── styles/                         # Pastel theme tokens & global CSS
+    │   ├── types/                          # Domain TypeScript types
+    │   └── utils/                          # Chuẩn hóa tiếng Việt & shuffle
     └── README.md
 ```
 
-## Hướng dẫn chạy nhanh (Localhost)
+## Chạy cục bộ (Localhost)
 
-### 1. Chạy lại bộ bóc tách dữ liệu (khi cập nhật `LSĐ.docx`)
 ```powershell
+# 1. Chạy lại bóc tách dữ liệu (khi cập nhật LSĐ.docx)
 python data/scripts/extract_flashcards.py
 python data/scripts/validate_deck.py
-```
 
-### 2. Chạy web ôn tập Flashcard trên localhost
-```powershell
+# 2. Chạy web localhost
 cd web
 npm install
 npm run dev
 ```
-Sau đó mở **http://localhost:5173** trên trình duyệt:
-- Ôn tập đầy đủ **375 thẻ** (gồm **199 thẻ bôi vàng** có chế độ điền khuyết Cloze, gợi ý chữ cái đầu, lọc theo chương, xáo trộn, phím tắt `Space` / `←` `→` / `1` `2` `3`).
-- Bấm **Soi PDF Giáo trình** để kéo-thả file `.pdf` giáo trình LSĐ (chạy 100% trên máy, không tải lên mạng), tự động tra cứu từ khóa của thẻ đang học, nhảy thẳng đến đúng trang PDF và đánh dấu `Đúng giáo trình` / `Có sai/lệch` + ghi chú đính chính.
+Mở trình duyệt tại: **http://localhost:5173**

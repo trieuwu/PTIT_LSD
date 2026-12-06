@@ -8,6 +8,8 @@ export interface HighlightSpan {
 }
 
 export type CardType = 'cloze' | 'qa' | 'concept';
+export type ChapterFilter = 'all' | 'ch1' | 'ch2' | 'ch3';
+export type StudyTab = 'quiz' | 'match' | 'flashcard' | 'timeline';
 
 export interface Flashcard {
   id: string;
@@ -22,74 +24,77 @@ export interface Flashcard {
   bullets: string[];
   highlights: HighlightSpan[];
   hasYellowHighlight: boolean;
-  searchKeywords: string[];
-  tags: string[];
   sourceParagraphs: number[];
+}
+
+export interface QuizQuestion {
+  id: string;
+  chapterId: 'ch1' | 'ch2' | 'ch3';
+  category: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface MatchPair {
+  id: string;
+  chapterId: 'ch1' | 'ch2' | 'ch3';
+  isTricky: boolean;
+  left: string;
+  right: string;
+}
+
+export interface TimelineEvent {
+  year: string;
+  title: string;
+  detail: string;
+}
+
+export interface TimelineEra {
+  eraId: string;
+  eraTitle: string;
+  color: string;
+  emoji: string;
+  events: TimelineEvent[];
+}
+
+export interface ComparisonTable {
+  id: string;
+  title: string;
+  emoji: string;
+  headers: string[];
+  rows: string[][];
 }
 
 export interface ChapterInfo {
   id: 'ch1' | 'ch2' | 'ch3';
   code: string;
+  shortTitle: string;
   title: string;
   color: string;
   emoji: string;
   cardCount: number;
   yellowCardCount: number;
+  quizCount: number;
+  matchCount: number;
 }
 
-export interface DeckMeta {
-  title: string;
-  sourceFile: string;
-  attribution: string;
-  generatedAt: string;
-  totalCards: number;
-  totalSourceParagraphs: number;
-  yellowHighlightCards: number;
-  cardTypes: {
-    cloze: number;
-    qa: number;
-    concept: number;
+export interface StudyData {
+  meta: {
+    title: string;
+    sourceFile: string;
+    attribution: string;
+    generatedAt: string;
+    totalCards: number;
+    yellowHighlightCards: number;
+    totalQuizzes: number;
+    totalMatchPairs: number;
   };
-}
-
-export interface FlashcardDeck {
-  meta: DeckMeta;
   chapters: ChapterInfo[];
   cards: Flashcard[];
-}
-
-export type MasteryStatus = 'new' | 'again' | 'hard' | 'mastered';
-export type FactCheckStatus = 'unchecked' | 'verified' | 'flagged';
-
-export interface CardProgress {
-  mastery: MasteryStatus;
-  factStatus: FactCheckStatus;
-  note: string;
-  pdfPageRef?: number;
-  reviewCount: number;
-  updatedAt: string;
-}
-
-export type ProgressMap = Record<string, CardProgress>;
-
-export type FilterMode =
-  | 'all'
-  | 'yellow'
-  | 'unmastered'
-  | 'mastered'
-  | 'flagged'
-  | 'unchecked'
-  | 'noted';
-
-export interface PdfPageText {
-  pageNumber: number;
-  rawText: string;
-  normalizedText: string;
-}
-
-export interface PdfSearchMatch {
-  pageNumber: number;
-  score: number;
-  snippet: string;
-  matchedTerms: string[];
+  quizzes: QuizQuestion[];
+  matchPairs: MatchPair[];
+  timeline: TimelineEra[];
+  comparisons: ComparisonTable[];
 }

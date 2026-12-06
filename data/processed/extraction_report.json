@@ -1,20 +1,17 @@
 {
-  "sourceFile": "LSĐ.docx",
   "totalNonEmptyParagraphs": 519,
   "coveredParagraphs": 519,
-  "structuralHeaderParagraphs": 25,
   "missingParagraphIndices": [],
   "coveragePercent": 100.0,
-  "totalCards": 375,
+  "totalCards": 368,
+  "totalQuizzes": 63,
+  "totalMatchPairs": 61,
+  "trickyMatchPairs": 32,
+  "timelineEras": 4,
+  "comparisonTables": 5,
   "byChapter": {
     "ch1": 140,
     "ch2": 160,
-    "ch3": 75
-  },
-  "byType": {
-    "cloze": 162,
-    "qa": 72,
-    "concept": 141
-  },
-  "yellowCards": 199
+    "ch3": 68
+  }
 }

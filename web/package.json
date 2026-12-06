@@ -1,9 +1,9 @@
 {
   "name": "ptit-lsd-flashcards-web",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Localhost web application for studying PTIT History of the Communist Party flashcards with built-in PDF textbook fact-checking",
+  "description": "Minimalist, cute reflex study web app for PTIT Lịch sử Đảng (Flashcards, Quiz, Match Game, Timeline)",
   "scripts": {
     "dev": "vite --port 5173",
     "build": "tsc -b && vite build",
@@ -12,7 +12,6 @@
   },
   "dependencies": {
     "lucide-react": "^0.511.0",
-    "pdfjs-dist": "^5.3.31",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
