@@ -4,7 +4,8 @@ Kho lưu trữ tài liệu và các dự án tạo flashcard phục vụ ôn t�
 
 ## Nội dung hiện có
 
-- `LSĐ.docx` — Tài liệu gốc dùng để trích xuất kiến thức và tạo bộ câu hỏi/flashcard.
+- `LSĐ.docx` — Tài liệu gốc dùng để trích xuất kiến thức và tạo bộ câu hỏi/flashcard.  
+  *Bản quyền trí tuệ thuộc về chị Văn Thị Mai Linh - D23 CNTT PTIT - CLB Lập Trình PTIT.*
 
 ## Mục tiêu
 
