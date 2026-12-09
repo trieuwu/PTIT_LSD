@@ -3,12 +3,12 @@
     "title": "LSĐ PTIT • Ôn Tập Phản Xạ",
     "sourceFile": "LSĐ.docx",
     "attribution": "Bản quyền trí tuệ tài liệu gốc LSĐ.docx thuộc về chị Văn Thị Mai Linh - D23 CNTT PTIT - CLB Lập Trình PTIT",
-    "generatedAt": "2026-12-06T11:57:43.379279+00:00",
+    "generatedAt": "2026-12-09T08:20:55.018040+00:00",
     "totalCards": 368,
     "yellowHighlightCards": 200,
-    "totalQuizzes": 83,
+    "totalQuizzes": 125,
     "totalMatchPairs": 61,
-    "citedQuizzes": 83,
+    "citedQuizzes": 122,
     "citedCards": 364,
     "textbookSource": "Giáo trình Lịch sử Đảng Cộng sản Việt Nam (222 trang)"
   },
@@ -22,7 +22,7 @@
       "emoji": "🌱",
       "cardCount": 140,
       "yellowCardCount": 89,
-      "quizCount": 36,
+      "quizCount": 41,
       "matchCount": 24
     },
     {
@@ -34,7 +34,7 @@
       "emoji": "🔥",
       "cardCount": 160,
       "yellowCardCount": 89,
-      "quizCount": 29,
+      "quizCount": 41,
       "matchCount": 22
     },
     {
@@ -46,7 +46,7 @@
       "emoji": "🚀",
       "cardCount": 68,
       "yellowCardCount": 22,
-      "quizCount": 18,
+      "quizCount": 43,
       "matchCount": 15
     }
   ],
@@ -11693,6 +11693,829 @@
           "quote": "Trung ương quyết định thành lập Ban Chỉ đạo Trung ương về phòng, chống tham nhũng trực thuộc Bộ Chính trị do Tổng Bí thư làm Trưởng ban; lập lại Ban Nội chính Trung ương là cơ quan thường trực của Ban Chỉ đạo Trung ương về phòng, chống tham nhũng. Sau một năm kiểm điểm, tự phê bình theo Nghị quyết Trung ương 4, Hội nghị Trung ương 6 (10-2012) đã đánh giá kết quả kiểm điểm tự phê bình, phê bình khẳng định những thành tựu, ưu điểm, khuyết điểm của Bộ Chính trị, Ban Bí thư."
         }
       ]
+    },
+    {
+      "id": "q-084",
+      "chapterId": "ch1",
+      "category": "Bối cảnh quốc tế",
+      "question": "Những nhân tố quốc tế nào ảnh hưởng đến cách mạng Việt Nam giai đoạn cuối thế kỷ XIX – đầu thế kỷ XX?",
+      "options": [
+        "Sự chuyển biến của CNTB từ tự do cạnh tranh sang giai đoạn độc quyền; phong trào đấu tranh của giai cấp vô sản và các dân tộc thuộc địa; Cách mạng Tháng Mười Nga thắng lợi và Quốc tế Cộng sản thành lập",
+        "Chiến tranh lạnh hình thành; phong trào không liên kết ra đời; Liên Hợp Quốc thành lập",
+        "Sự chuyển biến của CNTB sang giai đoạn độc quyền; Chiến tranh thế giới thứ hai bùng nổ; hệ thống XHCN thế giới ra đời",
+        "Cách mạng công nghiệp lần thứ nhất ở Anh; Cách mạng tư sản Pháp 1789; phong trào Cần Vương bùng nổ"
+      ],
+      "correctIndex": 0,
+      "explanation": "Cuối thế kỷ XIX – đầu thế kỷ XX (tr.12–13), bối cảnh quốc tế tác động trực tiếp đến cách mạng Việt Nam gồm: chủ nghĩa tư bản chuyển sang giai đoạn đế quốc chủ nghĩa (độc quyền), phong trào đấu tranh mạnh mẽ của giai cấp vô sản và các dân tộc thuộc địa, đặc biệt là thắng lợi của Cách mạng Tháng Mười Nga (1917) và sự ra đời của Quốc tế Cộng sản (3/1919).",
+      "citations": [
+        {
+          "page": 15,
+          "quote": "Tháng 3-1919, Quốc tế Cộng sản, do V.I.Lênin đứng đầu, được thành lập, trở thành bộ tham mưu chiến đấu, tổ chức lãnh đạo phong trào cách mạng vô sản thế giới. Quốc tế Cộng sản không những vạch đường hướng chiến lược cho cách mạng vô sản mà cả đối với các vấn đề dân tộc và thuộc địa, giúp đỡ, chỉ đạo phong trào giải phóng dân tộc.",
+          "label": "Quốc tế Cộng sản thành lập"
+        }
+      ]
+    },
+    {
+      "id": "q-085",
+      "chapterId": "ch1",
+      "category": "Cao trào 1930–1931",
+      "question": "Nguyên nhân cơ bản nhất quyết định sự bùng nổ của phong trào cách mạng 1930–1931 là gì?",
+      "options": [
+        "Giai cấp địa chủ phong kiến câu kết với thực dân Pháp tăng cường bóc lột nhân dân",
+        "Ảnh hưởng của cuộc khủng hoảng kinh tế thế giới 1929–1933",
+        "Chính sách khủng bố trắng của thực dân Pháp sau khởi nghĩa Yên Bái",
+        "Đảng Cộng sản Việt Nam ra đời đã kịp thời lãnh đạo phong trào đấu tranh"
+      ],
+      "correctIndex": 3,
+      "explanation": "Khủng hoảng kinh tế 1929–1933 và sự khủng bố của Pháp làm mâu thuẫn xã hội thêm gay gắt, nhưng nhân tố cơ bản và quyết định nhất làm bùng nổ cao trào cách mạng 1930–1931 (tr.31–33) là sự ra đời của Đảng Cộng sản Việt Nam với hệ thống tổ chức thống nhất và đường lối cách mạng đúng đắn đã kịp thời lãnh đạo quần chúng đấu tranh.",
+      "citations": [
+        {
+          "page": 33,
+          "quote": "Mặc dù bị tổn thất nặng nề, nhưng phong trào cách mạng 1930-1931 có ý nghĩa lịch sử quan trọng đối với cách mạng Việt Nam, đã “khẳng định trong thực tế quyền lãnh đạo và năng lực lãnh đạo cách mạng của giai cấp vô sản mà đại biểu là Đảng ta; ở chỗ nó đem lại cho nông dân niềm tin vững chắc vào giai cấp vô sản, đồng thời đem lại cho đông đảo quần chúng công nông lòng tự tin ở sức lực cách mạng vĩ đại của mình…”. Phong trào cách mạng đã rèn luyện đội ngũ cán bộ, đảng viên và quần chúng yêu nước."
+        }
+      ]
+    },
+    {
+      "id": "q-086",
+      "chapterId": "ch1",
+      "category": "Hội nghị TW 8 (5/1941)",
+      "question": "Điền từ còn thiếu vào nhận định của Đảng tại Hội nghị Trung ương lần thứ 8 (5/1941): “Cuộc cách mạng Đông Dương trong giai đoạn hiện tại là một cuộc cách mạng ……”",
+      "options": [
+        "Dân chủ tư sản",
+        "Xã hội chủ nghĩa",
+        "Dân tộc giải phóng",
+        "Tư sản dân quyền"
+      ],
+      "correctIndex": 2,
+      "explanation": "Hội nghị BCH Trung ương lần thứ 8 (5/1941, tr.44) do Nguyễn Ái Quốc chủ trì khẳng định rõ: cuộc cách mạng Đông Dương trong giai đoạn hiện tại không phải là cách mạng giải quyết hai vấn đề phản đế và điền địa, mà chỉ phải giải quyết một vấn đề cần kíp là “dân tộc giải phóng” — chưa chủ trương làm cách mạng tư sản dân quyền mà chủ trương làm cách mạng giải phóng dân tộc.",
+      "citations": [
+        {
+          "page": 44,
+          "quote": "Thứ hai, khẳng định dứt khoát chủ trương “phải thay đổi chiến lược” và giải thích: “Cuộc cách mạng ở Đông Dương hiện tại không phải là một cuộc cách mạng tư sản dân quyền, cuộc cách mạng phải giải quyết hai vấn đề: phản đế và điền địa nữa, mà là một cuộc cách mạng chỉ phải giải quyết một vấn đề cần kíp “dân tộc giải phóng”. Trung ương Đảng khẳng định: “Chưa chủ trương làm cách mạng tư sản dân quyền mà chủ trương làm cách mạng giải phóng dân tộc”."
+        }
+      ]
+    },
+    {
+      "id": "q-087",
+      "chapterId": "ch1",
+      "category": "Cách mạng Tháng Tám",
+      "question": "Trong Cách mạng Tháng Tám năm 1945, Đảng ta xác định thời cơ giành chính quyền diễn ra trong khoảng thời gian nào?",
+      "options": [
+        "Ngay khi quân Đồng minh vào Đông Dương giải giáp vũ khí quân Nhật",
+        "Ngay khi phát xít Nhật đầu hàng quân Đồng minh tới sau khi quân Đồng minh vào Đông Dương",
+        "Ngay khi phát xít Nhật đầu hàng quân Đồng minh tới trước khi quân Đồng minh vào Đông Dương",
+        "Ngay khi phát xít Nhật đầu hàng quân Đồng minh"
+      ],
+      "correctIndex": 2,
+      "explanation": "Theo Giáo trình LSĐ (tr.52), thời cơ khách quan thuận lợi “ngàn năm có một” của Cách mạng Tháng Tám năm 1945 chỉ tồn tại trong khoảng thời gian rất ngắn: từ khi phát xít Nhật tuyên bố đầu hàng Đồng minh (15/8/1945) đến trước khi quân Đồng minh kéo vào Đông Dương giải giáp quân Nhật.",
+      "citations": [
+        {
+          "page": 52,
+          "quote": "Thời cơ giành chính quyền chỉ tồn tại trong thời gian từ khi Nhật tuyên bố đầu hàng Đồng minh đến trước khi quân Đồng minh vào Đông Dương, vào khoảng nửa cuối tháng Tám năm 1945. Trong tình hình trên, vấn đề giành chính quyền được đặt ra như một cuộc chạy đua nước rút với quân Đồng minh mà Đảng và nhân dân Việt Nam không thể chậm trễ, không chỉ để tranh thủ thời cơ, mà còn phải khắc phục nguy cơ, đưa cách mạng đến thành công."
+        }
+      ]
+    },
+    {
+      "id": "q-088",
+      "chapterId": "ch1",
+      "category": "Cách mạng Tháng Tám",
+      "question": "Đâu KHÔNG phải là bài học kinh nghiệm rút ra từ thắng lợi của Cách mạng Tháng Tám năm 1945?",
+      "options": [
+        "Trên cơ sở khối liên minh công – nông, khơi dậy tinh thần đoàn kết của mọi tầng lớp nhân dân",
+        "Nắm vững quan điểm bạo lực cách mạng, kết hợp đấu tranh chính trị với đấu tranh vũ trang",
+        "Giương cao ngọn cờ giải phóng dân tộc, giải quyết đúng đắn mối quan hệ giữa độc lập dân tộc và cách mạng ruộng đất",
+        "Tranh thủ sự ủng hộ của bạn bè quốc tế trong cuộc đấu tranh giải phóng dân tộc"
+      ],
+      "correctIndex": 3,
+      "explanation": "Giáo trình LSĐ (tr.59–60) đúc kết 4 kinh nghiệm lớn của Cách mạng Tháng Tám 1945: (1) Chỉ đạo chiến lược giương cao ngọn cờ giải phóng dân tộc; (2) Xây dựng lực lượng trên cơ sở khối liên minh công – nông; (3) Phương pháp cách mạng bạo lực kết hợp chính trị – vũ trang, chớp thời cơ; (4) Xây dựng Đảng vững mạnh. Tranh thủ ủng hộ quốc tế không nằm trong 4 bài học rút ra riêng của Cách mạng Tháng Tám.",
+      "citations": [
+        {
+          "page": 59,
+          "quote": "Thứ nhất, về chỉ đạo chiến lược, phải giương cao ngọn cờ giải phóng dân tộc, giải quyết đúng đắn mối quan hệ giữa hai nhiệm vụ độc lập dân tộc và cách mạng ruộng đất. Trong cách mạng thuộc địa, phải đặt nhiệm vụ giải phóng dân tộc lên hàng đầu, còn nhiệm vụ cách mạng ruộng đất cần tạm gác lại, rải ra thực hiện từng bước thích hợp nhằm phục vụ cho nhiệm vụ chống đế quốc."
+        }
+      ]
+    },
+    {
+      "id": "q-089",
+      "chapterId": "ch2",
+      "category": "Xây dựng chính quyền 1945–1946",
+      "question": "Để khẳng định địa vị pháp lý của Nhà nước Việt Nam Dân chủ Cộng hòa, đầu năm 1946 Đảng đã chủ trương tổ chức hoạt động nào?",
+      "options": [
+        "Thành lập Liên minh Việt – Miên – Lào tại căn cứ địa Việt Bắc",
+        "Tổng tuyển cử bầu Quốc hội trong cả nước theo hình thức phổ thông đầu phiếu",
+        "Ký Hiệp định Giơnevơ công nhận chủ quyền và toàn vẹn lãnh thổ Việt Nam",
+        "Đưa Đảng Cộng sản Đông Dương ra hoạt động công khai trên toàn quốc"
+      ],
+      "correctIndex": 1,
+      "explanation": "Ngày 6/1/1946, cuộc Tổng tuyển cử bầu Quốc hội khóa I diễn ra thắng lợi trên phạm vi cả nước theo nguyên tắc phổ thông đầu phiếu, chính thức khẳng định địa vị pháp lý vững chắc của Nhà nước Việt Nam Dân chủ Cộng hòa trước nhân dân và thế giới.",
+      "citations": [
+        {
+          "page": 64,
+          "quote": "Ngày 6-1-1946, cả nước tham gia cuộc bầu cử và có hơn 89% số cử tri đã đi bỏ phiếu dân chủ lần đầu tiên, đồng bào Nam Bộ và một số nơi đi bỏ phiếu dưới làn đạn của giặc Pháp, nhưng tất cả đều thể hiện rõ tinh thần “mỗi lá phiếu là một viên đạn bắn vào quân thù”, làm thất bại âm mưu chia rẽ, lật đổ của các kẻ thù. Bầu cử thành công đã bầu ra 333 đại biểu Quốc hội đầu tiên của Nhà nước Việt Nam Dân chủ Cộng hòa."
+        }
+      ]
+    },
+    {
+      "id": "q-090",
+      "chapterId": "ch2",
+      "category": "Diệt giặc đói 1945–1946",
+      "question": "Sau Cách mạng Tháng Tám năm 1945, biện pháp cơ bản, lâu dài nhằm giải quyết nạn đói là gì?",
+      "options": [
+        "Tăng gia sản xuất và thực hành tiết kiệm",
+        "Nhập khẩu lương thực cứu trợ từ các nước Đồng minh",
+        "Tịch thu toàn bộ thóc gạo của địa chủ chia cho nông dân nghèo",
+        "Lập hũ gạo cứu đói, tổ chức “Ngày đồng tâm” nhường cơm sẻ áo"
+      ],
+      "correctIndex": 0,
+      "explanation": "Nếu lập hũ gạo cứu đói, nhường cơm sẻ áo là biện pháp cấp bách trước mắt thì biện pháp cơ bản, lâu dài để giải quyết tận gốc nạn đói (tr.64) là đẩy mạnh phong trào “Tăng gia sản xuất, thực hành tiết kiệm” với khẩu hiệu “Tăng gia sản xuất! Tăng gia sản xuất ngay! Tăng gia sản xuất nữa!”.",
+      "citations": [
+        {
+          "page": 64,
+          "quote": "nhân dân tham gia các phong trào lớn, các cuộc vận động, như: tăng gia sản xuất, thực hành tiết kiệm với khẩu hiệu tăng gia sản xuất ngay, tăng gia sản xuất nữa; lập hũ gạo tiết kiệm, tổ chức Tuần lễ vàng, gây Quỹ độc lập, Quỹ đảm phụ quốc phòng, Quỹ Nam Bộ kháng chiến v.v. Chính phủ bãi bỏ thuế thân và nhiều thứ thuế vô lý của chế độ cũ, thực hiện chính sách giảm tô 25%."
+        }
+      ]
+    },
+    {
+      "id": "q-091",
+      "chapterId": "ch2",
+      "category": "Kháng chiến chống Pháp",
+      "question": "Đâu KHÔNG phải là bài học kinh nghiệm của Đảng về lãnh đạo cuộc kháng chiến chống thực dân Pháp xâm lược (1945–1954)?",
+      "options": [
+        "Đề ra đường lối đúng đắn, sáng tạo, phù hợp với thực tiễn lịch sử của cuộc kháng chiến ngay từ những ngày đầu",
+        "Xây dựng và phát triển lực lượng vũ trang ba thứ quân (bộ đội chủ lực, bộ đội địa phương, dân quân du kích) một cách thích hợp",
+        "Đề ra đường lối đúng đắn vừa xây dựng miền Bắc vững chắc vừa tiến hành chống Pháp",
+        "Kết hợp chặt chẽ và giải quyết đúng đắn mối quan hệ giữa hai nhiệm vụ cơ bản vừa kháng chiến vừa kiến quốc, chống đế quốc và chống phong kiến"
+      ],
+      "correctIndex": 2,
+      "explanation": "Theo Giáo trình LSĐ (tr.85–86), các bài học của kháng chiến chống Pháp gồm: đề ra đường lối đúng đắn ngay từ đầu; kết hợp kháng chiến với kiến quốc; hoàn thiện phương thức điều hành; xây dựng lực lượng vũ trang ba thứ quân và xây dựng Đảng vững mạnh. Đường lối “vừa xây dựng miền Bắc XHCN vững chắc làm hậu phương lớn, vừa chiến đấu giải phóng miền Nam” là đặc trưng của kháng chiến chống Mỹ (1954–1975), không phải chống Pháp.",
+      "citations": [
+        {
+          "page": 86,
+          "quote": "Bốn là, xây dựng và phát triển lực lượng vũ trang ba thứ quân: Bộ đội chủ lực, bộ đội địa phương, dân quân du kích một cách thích hợp, đáp ứng kịp thời yêu cầu của nhiệm vụ chính trị-quân sự của cuộc kháng chiến. Xây dựng mô hình tổ chức bộ máy lượng vũ trang, nhất là Quân đội nhân dân, Công an nhân dân một cách đúng đắn, thích hợp."
+        }
+      ]
+    },
+    {
+      "id": "q-092",
+      "chapterId": "ch2",
+      "category": "Chống Chiến tranh đặc biệt",
+      "question": "Thắng lợi nào dưới đây chứng tỏ quân dân miền Nam có khả năng đánh bại hoàn toàn chiến lược “Chiến tranh đặc biệt” của đế quốc Mỹ?",
+      "options": [
+        "Chiến thắng Vạn Tường (8/1965)",
+        "Chiến thắng Ấp Bắc (2/1/1963)",
+        "Chiến thắng Bình Giã (12/1964)",
+        "Chiến thắng Đồng Xoài (5/1965)"
+      ],
+      "correctIndex": 1,
+      "explanation": "Chiến thắng Ấp Bắc (Mỹ Tho, ngày 2/1/1963, tr.99) đánh bại chiến thuật “trực thăng vận”, “thiết xa vận” của Mỹ – ngụy, mở ra phong trào “Thi đua Ấp Bắc, giết giặc lập công” và chứng tỏ quân dân miền Nam hoàn toàn có khả năng đánh bại chiến lược “Chiến tranh đặc biệt” của đế quốc Mỹ. (Vạn Tường 1965 mở đầu cao trào chống “Chiến tranh cục bộ”.)",
+      "citations": [
+        {
+          "page": 99,
+          "quote": "Chiến thắng Ấp Bắc (2-1-1963) đã thể hiện sức mạnh và hiệu quả của đấu tranh vũ trang kết hợp với đấu tranh chính trị và binh vận, chống địch càn quét và nổi dậy giành quyền làm chủ. Từ đầu năm 1963, sau chiến thắng Ấp Bắc, phong trào đấu tranh phá “ấp chiến lược” phát triển mạnh mẽ, với phương châm “bám đất, bám làng”, “một tấc không đi, một ly không rời”."
+        }
+      ]
+    },
+    {
+      "id": "q-093",
+      "chapterId": "ch2",
+      "category": "Chống Chiến tranh đặc biệt",
+      "question": "Hội nghị nào của Đảng đã xác định đường lối, phương châm đấu tranh chống chiến lược “Chiến tranh đặc biệt” của đế quốc Mỹ?",
+      "options": [
+        "Hội nghị Trung ương lần thứ 18 khóa III (1/1970)",
+        "Hội nghị Trung ương lần thứ 15 khóa II (1/1959)",
+        "Hội nghị Bộ Chính trị tháng 1/1961 và tháng 2/1962",
+        "Hội nghị Trung ương lần thứ 11 (3/1965) và lần thứ 12 (12/1965)"
+      ],
+      "correctIndex": 2,
+      "explanation": "Tháng 1/1961 và tháng 2/1962 (tr.98), các Hội nghị Bộ Chính trị đã đề ra chủ trương giữ vững thế chiến lược tiến công, kết hợp đấu tranh quân sự với đấu tranh chính trị, tiến công địch trên cả ba vùng chiến lược (rừng núi, đồng bằng, đô thị) bằng ba mũi giáp công để đánh bại chiến lược “Chiến tranh đặc biệt” của Mỹ.",
+      "citations": [
+        {
+          "page": 98,
+          "quote": "Từ ngày 10-8-1961, Mỹ bắt đầu rải chất độc Dieoxin (chất đọc màu da cam) xuống miền Nam Việt Nam Tháng 1-1961 và tháng 2-1962, các cuộc Hội nghị của Bộ Chính trị Ban Chấp hành Trung ương Đảng đã phân tích, đánh giá tình hình giữa ta và địch ở miền Nam kể từ sau ngày Đồng khởi. Từ sự phân tích, đánh giá đúng tình hình, Bộ Chính trị đã ra chỉ thị về “Phương hướng và nhiệm vụ công tác trước mắt của cách mạng miền Nam”."
+        }
+      ]
+    },
+    {
+      "id": "q-094",
+      "chapterId": "ch2",
+      "category": "Chống Chiến tranh cục bộ",
+      "question": "Hội nghị nào của Ban Chấp hành Trung ương Đảng đã xác định đường lối đấu tranh chống chiến lược “Chiến tranh cục bộ” của đế quốc Mỹ?",
+      "options": [
+        "Hội nghị Trung ương lần thứ 21 khóa III (7/1973)",
+        "Hội nghị Bộ Chính trị tháng 1/1961 và tháng 2/1962",
+        "Hội nghị Trung ương lần thứ 11 (3/1965) và lần thứ 12 (12/1965)",
+        "Hội nghị Trung ương lần thứ 15 khóa II (1/1959)"
+      ],
+      "correctIndex": 2,
+      "explanation": "Trước việc Mỹ ồ ạt đưa quân viễn chinh vào miền Nam và đánh phá miền Bắc, Hội nghị Trung ương lần thứ 11 (3/1965) và lần thứ 12 (12/1965) (tr.100–102) đã phát động cuộc kháng chiến chống Mỹ, cứu nước trên phạm vi toàn quốc và vạch ra đường lối đánh bại chiến lược “Chiến tranh cục bộ”.",
+      "citations": [
+        {
+          "page": 100,
+          "quote": "Trước tình hình đó, Hội nghị lần thứ 11 (3-1965) và Hội nghị lần thứ 12 (12-1965) của Ban Chấp hành Trung ương Đảng đã phát động cuộc kháng chiến chống Mỹ, cứu nước trên phạm vi toàn quốc và hạ quyết tâm chiến lược: “Động viên lực"
+        }
+      ]
+    },
+    {
+      "id": "q-095",
+      "chapterId": "ch2",
+      "category": "Chống Chiến tranh cục bộ",
+      "question": "Giai đoạn 1965–1968, Đảng đã lãnh đạo nhân dân cả nước đánh bại chiến lược chiến tranh nào của đế quốc Mỹ?",
+      "options": [
+        "Chiến lược “Chiến tranh đơn phương”",
+        "Chiến lược “Chiến tranh đặc biệt”",
+        "Chiến lược “Việt Nam hóa chiến tranh”",
+        "Chiến lược “Chiến tranh cục bộ”"
+      ],
+      "correctIndex": 3,
+      "explanation": "Nhớ mốc 4 chiến lược chiến tranh của Mỹ ở miền Nam: 1954–1960 Chiến tranh đơn phương → 1961–1965 Chiến tranh đặc biệt → 1965–1968 Chiến tranh cục bộ → 1969–1975 Việt Nam hóa chiến tranh.",
+      "citations": [
+        {
+          "page": 101,
+          "quote": "Nội dung đường lối kháng chiến chống Mỹ, cứu nước trong giai đoạn mới là sự kế thừa và phát triển sáng tạo đường lối chiến lược chung của cách mạng Việt Nam đã được Đảng đề ra tại Đại hội lần thứ III (1960), gồm các nội dung lớn là: Quyết tâm chiến lược: Mặc dù đế quốc Mỹ đưa vào miền Nam hàng chục vạn quân viễn chinh, nhưng so sánh lực lượng giữa ta và địch vẫn không thay đổi lớn, cuộc chiến tranh trở nên gay go, ác liệt, nhưng nhân dân ta đã có cơ sở chắc chắn để giữ vững thế chủ động trên chiến trường; cuộc “Chiến tranh cục bộ” mà Mỹ đang tiến hành ở miền Nam vẫn là một cuộc chiến tranh xâm lược thực dân mới."
+        }
+      ]
+    },
+    {
+      "id": "q-096",
+      "chapterId": "ch2",
+      "category": "Chống Chiến tranh cục bộ",
+      "question": "Nhận định “Mặc dù đế quốc Mỹ đưa hàng chục vạn quân viễn chinh vào miền Nam, nhưng so sánh lực lượng giữa ta và địch vẫn không thay đổi lớn” được Đảng nêu ra khi đối phó với chiến lược nào?",
+      "options": [
+        "Chiến lược “Chiến tranh đặc biệt”",
+        "Chiến lược “Chiến tranh đơn phương”",
+        "Chiến lược “Chiến tranh cục bộ”",
+        "Chiến lược “Việt Nam hóa chiến tranh”"
+      ],
+      "correctIndex": 2,
+      "explanation": "Trong Nghị quyết Hội nghị Trung ương 11 & 12 năm 1965 (tr.101), về Quyết tâm chiến lược chống “Chiến tranh cục bộ”, Đảng nhận định: dù Mỹ đưa hàng chục vạn quân viễn chinh vào miền Nam nhưng so sánh lực lượng giữa ta và địch vẫn không thay đổi lớn, nhân dân ta có cơ sở chắc chắn để giữ vững thế chủ động và đánh thắng Mỹ.",
+      "citations": [
+        {
+          "page": 101,
+          "quote": "Nội dung đường lối kháng chiến chống Mỹ, cứu nước trong giai đoạn mới là sự kế thừa và phát triển sáng tạo đường lối chiến lược chung của cách mạng Việt Nam đã được Đảng đề ra tại Đại hội lần thứ III (1960), gồm các nội dung lớn là: Quyết tâm chiến lược: Mặc dù đế quốc Mỹ đưa vào miền Nam hàng chục vạn quân viễn chinh, nhưng so sánh lực lượng giữa ta và địch vẫn không thay đổi lớn, cuộc chiến tranh trở nên gay go, ác liệt, nhưng nhân dân ta đã có cơ sở chắc chắn để giữ vững thế chủ động trên chiến trường; cuộc “Chiến tranh cục bộ” mà Mỹ đang tiến hành ở miền Nam vẫn là một cuộc chiến tranh xâm lược thực dân mới."
+        }
+      ]
+    },
+    {
+      "id": "q-097",
+      "chapterId": "ch2",
+      "category": "Chống Chiến tranh cục bộ",
+      "question": "Phương châm chiến lược “Đánh lâu dài, dựa vào sức mình là chính, càng đánh càng mạnh” được Đảng xác định trong đường lối chống chiến lược chiến tranh nào của Mỹ?",
+      "options": [
+        "Chiến lược “Chiến tranh cục bộ”",
+        "Chiến lược “Chiến tranh đặc biệt”",
+        "Chiến lược “Chiến tranh đơn phương”",
+        "Chiến lược “Việt Nam hóa chiến tranh”"
+      ],
+      "correctIndex": 0,
+      "explanation": "Tại Hội nghị Trung ương 11 & 12 (1965, tr.101–102) đề ra đường lối chống “Chiến tranh cục bộ”, Đảng xác định phương châm chiến lược: đánh lâu dài, dựa vào sức mình là chính, càng đánh càng mạnh, đồng thời cố gắng đến mức độ cao tập trung lực lượng của cả hai miền mở những cuộc tiến công lớn, tranh thủ thời cơ giành thắng lợi quyết định trong thời gian tương đối ngắn.",
+      "citations": [
+        {
+          "page": 102,
+          "quote": "bảo vệ vững chắc miền Bắc xã hội chủ nghĩa, động viên sức người sức của ở mức cao nhất để chi viện cho cuộc chiến tranh giải phóng miền Nam, đồng thời tích cực chuẩn bị đề phòng để đánh bại địch trong trường hợp chúng liều lĩnh mở rộng chiến tranh cục bộ ra cả nước. Về mối quan hệ và nhiệm vụ cách mạng của hai miền: Trong cuộc chiến tranh chống Mỹ của nhân dân cả nước, miền Nam là tiền tuyến lớn, miền Bắc là hậu phương lớn."
+        }
+      ]
+    },
+    {
+      "id": "q-098",
+      "chapterId": "ch2",
+      "category": "Hiệp định Paris",
+      "question": "Quá trình đàm phán đi đến ký kết Hiệp định Paris về chấm dứt chiến tranh, lập lại hòa bình ở Việt Nam diễn ra trong thời gian nào?",
+      "options": [
+        "Từ tháng 5/1968 đến tháng 1/1973",
+        "Từ tháng 4/1972 đến tháng 1/1973",
+        "Chỉ trong tháng 1/1973",
+        "Từ năm 1970 đến tháng 1/1973"
+      ],
+      "correctIndex": 0,
+      "explanation": "Sau thắng lợi Tết Mậu Thân 1968, Mỹ buộc phải ngồi vào bàn đàm phán tại Hội nghị Paris từ ngày 13/5/1968 (tr.107). Sau gần 5 năm đấu tranh ngoại giao kiên cường kết hợp thắng lợi “Điện Biên Phủ trên không” (12/1972), Hiệp định Paris chính thức được ký kết ngày 27/1/1973.",
+      "citations": [
+        {
+          "page": 107,
+          "quote": "Mỹ buộc phải chấp nhận đàm phán với Việt Nam tại Hội nghị Paris (Pháp) từ ngày 13-5-1968. Phái đoàn đàm phán của Chính phủ Việt Nam Dân chủ Cộng hòa do Bộ trưởng Xuân Thủy làm Trưởng đoàn và đồng chí Lê Đức Thọ ủy viên Bộ Chính trị làm cố vấn."
+        }
+      ]
+    },
+    {
+      "id": "q-099",
+      "chapterId": "ch2",
+      "category": "Tổng tiến công Xuân 1975",
+      "question": "Phương châm “Thần tốc, táo bạo, bất ngờ, chắc thắng” thể hiện tinh thần và khí thế của quân dân ta trong chiến dịch nào?",
+      "options": [
+        "Chiến dịch Đường 9 – Nam Lào (1971)",
+        "Chiến dịch Hồ Chí Minh (4/1975)",
+        "Chiến dịch Huế – Đà Nẵng (3/1975)",
+        "Chiến dịch Tây Nguyên (3/1975)"
+      ],
+      "correctIndex": 1,
+      "explanation": "Trên đà đại thắng Tây Nguyên và Huế – Đà Nẵng, ngày 6/4/1975 Đại tướng Võ Nguyên Giáp ra mệnh lệnh lịch sử “Thần tốc, thần tốc hơn nữa; táo bạo, táo bạo hơn nữa…” (tr.114), tạo nên khí thế “Thần tốc, táo bạo, bất ngờ, chắc thắng” cho Chiến dịch Hồ Chí Minh giải phóng Sài Gòn – Gia Định (26–30/4/1975).",
+      "citations": [
+        {
+          "page": 114,
+          "quote": "Ngày 6-4 -1975, Đại tướng Tổng Tư lệnh Võ Nguyên Giáp ra mệnh lệnh: Thần tốc, thần tốc hơn nữa, táo bạo, táo bạo hơn nữa, sốc tới chiến trường giải phóng miền Nam, quyết chiến và toàn thắng. Trên cơ sở thế và lực đã có, ngày 26-4-1975, Chiến dịch Hồ Chí Minh giải phóng Sài Gòn-Gia Định bắt đầu."
+        }
+      ]
+    },
+    {
+      "id": "q-100",
+      "chapterId": "ch2",
+      "category": "Ý nghĩa chống Mỹ 1975",
+      "question": "Nội dung nào sau đây KHÔNG chính xác khi nói về ý nghĩa thắng lợi của cuộc kháng chiến chống Mỹ, cứu nước (1975)?",
+      "options": [
+        "Nâng cao uy tín của Đảng và dân tộc Việt Nam trên trường quốc tế",
+        "Chấm dứt 21 năm chiến đấu chống thực dân Pháp và đế quốc Mỹ xâm lược",
+        "Mở ra kỷ nguyên mới cho dân tộc: kỷ nguyên cả nước hòa bình, thống nhất, đi lên CNXH",
+        "Kết thúc cuộc cách mạng dân tộc dân chủ nhân dân trên phạm vi cả nước"
+      ],
+      "correctIndex": 1,
+      "explanation": "Thắng lợi mùa Xuân 1975 kết thúc **21 năm** kháng chiến chống đế quốc Mỹ (1954–1975) và **30 năm** chiến tranh giải phóng dân tộc chống cả thực dân Pháp và đế quốc Mỹ (1945–1975), nên nói “21 năm chống Pháp và Mỹ” là sai con số lịch sử (tr.115).",
+      "citations": [
+        {
+          "page": 115,
+          "quote": "nước, mở ra kỷ nguyên mới cho dân tộc, kỷ nguyên cả nước hòa bình, thống nhất, cùng chung một nhiệm vụ chiến lược, đi lên chủ nghĩa xã hội; làm tăng thêm sức mạnh vật chất tinh thần, thế và lực cho cách mạng và dân tộc Việt Nam, nâng cao uy tín của Đảng và dân tộc trên trường quốc tế; nâng cao khí phách, niềm tự hào và để những kinh nghiệm quý cho sự nghiệp dựng nước và giữ nước."
+        }
+      ]
+    },
+    {
+      "id": "q-101",
+      "chapterId": "ch3",
+      "category": "Thống nhất đất nước 1975",
+      "question": "Hội nghị lần thứ 24 Ban Chấp hành Trung ương Đảng khóa III (8–9/1975) đã đề ra nhiệm vụ trọng tâm nào?",
+      "options": [
+        "Hoàn thành thống nhất đất nước về mặt nhà nước",
+        "Tổ chức Hội nghị hiệp thương chính trị hai miền tại Sài Gòn",
+        "Xây dựng kinh tế thị trường định hướng XHCN trên cả nước",
+        "Tiến hành công cuộc Đổi mới toàn diện đất nước"
+      ],
+      "correctIndex": 0,
+      "explanation": "Ngay sau đại thắng mùa Xuân 1975, Hội nghị lần thứ 24 BCH Trung ương Đảng khóa III (8/1975, tr.118) chủ trương: hoàn thành thống nhất nước nhà về mặt nhà nước, đưa cả nước tiến nhanh, tiến mạnh, tiến vững chắc lên chủ nghĩa xã hội.",
+      "citations": [
+        {
+          "page": 118,
+          "quote": "Hội nghị lần thứ 24 Ban Chấp hành Trung ương Đảng khóa III (8-1975) chủ trương: Hoàn thành thống nhất nước nhà, đưa cả nước tiến nhanh, tiến mạnh, tiến vững chắc lên chủ nghĩa xã hội; miền Bắc phải tiếp tục đẩy mạnh sự nghiệp xây dựng chủ nghĩa xã hội và hoàn thiện quan hệ sản xuất xã hội chủ nghĩa; miền Nam phải đồng thời tiến hành cải tạo xã hội chủ nghĩa và xây dựng chủ nghĩa xã hội. Thống nhất đất nước vừa là nguyện vọng thiết tha của nhân dân cả nước, vừa là quy luật khách quan của sự phát triển cách mạng Việt Nam, của lịch sử dân tộc Việt Nam."
+        }
+      ]
+    },
+    {
+      "id": "q-102",
+      "chapterId": "ch3",
+      "category": "Đại hội IV (1976)",
+      "question": "Đại hội đại biểu toàn quốc lần thứ IV của Đảng (12/1976) xác định đẩy mạnh công nghiệp hóa XHCN bằng cách ưu tiên phát triển ngành kinh tế nào?",
+      "options": [
+        "Nông nghiệp",
+        "Cả công nghiệp nặng, nông nghiệp và dịch vụ ngang nhau",
+        "Thương mại và dịch vụ",
+        "Công nghiệp nặng"
+      ],
+      "correctIndex": 3,
+      "explanation": "Đại hội IV (12/1976, tr.121) xác định đẩy mạnh công nghiệp hóa XHCN bằng cách ưu tiên phát triển công nghiệp nặng một cách hợp lý trên cơ sở phát triển nông nghiệp và công nghiệp nhẹ.",
+      "citations": [
+        {
+          "page": 121,
+          "quote": "Đại hội xác định đường lối xây dựng, phát triển kinh tế, trong đó nổi bật là: Đẩy mạnh công nghiệp hoá xã hội chủ nghĩa bằng ưu tiên phát triển công nghiệp nặng một cách hợp lý trên cơ sở phát triển nông nghiệp và công nghiệp nhẹ, xây dựng cơ cấu kinh tế công-nông nghiệp; kết hợp kinh tế trung ương với kinh tế địa phương, kết hợp phát triển lực lượng sản xuất; tăng cường quan hệ kinh tế với các nước xã hội chủ nghĩa anh em đồng thời phát triển quan hệ kinh tế với các nước khác."
+        }
+      ]
+    },
+    {
+      "id": "q-103",
+      "chapterId": "ch3",
+      "category": "Đại hội V (1982)",
+      "question": "Điền từ còn thiếu trong quan điểm của Đảng tại Đại hội lần thứ V (3/1982): “Tập trung sức phát triển mạnh ……, coi …… là mặt trận hàng đầu”?",
+      "options": [
+        "Nông nghiệp",
+        "Thương mại – dịch vụ",
+        "Công nghiệp nặng",
+        "Văn hóa – giáo dục"
+      ],
+      "correctIndex": 0,
+      "explanation": "Rút kinh nghiệm từ chặng đường 1976–1981, Đại hội V (3/1982, tr.126–127) điều chỉnh trọng tâm công nghiệp hóa trong chặng đường đầu tiên: tập trung sức phát triển mạnh nông nghiệp, coi nông nghiệp là mặt trận hàng đầu, đồng thời đẩy mạnh sản xuất hàng tiêu dùng.",
+      "citations": [
+        {
+          "page": 127,
+          "quote": "Cần tiến hành một cuộc điều chỉnh lớn về cơ cấu sản xuất và cơ cấu đầu tư theo hướng thật sự lấy nông nghiệp là mặt trận hàng đầu, ra sức phát triển công nghiệp nhẹ, việc phát triển công nghiệp nặng phải có lựa chọn cả về quy mô và nhịp độ, chú trọng quy mô vừa và nhỏ, phát huy hiệu quả nhanh nhằm phục vụ đắc lực yêu cầu phát triển nông nghiệp, công nghiệp nhẹ và xuất khẩu. Cần tập trung lực lượng, trước hết là vốn và vật tư, thực hiện cho được ba chương trình quan trọng nhất về lương thực, thực phẩm, hàng tiêu dùng thiết yếu và hàng xuất khẩu."
+        }
+      ]
+    },
+    {
+      "id": "q-104",
+      "chapterId": "ch3",
+      "category": "Giai đoạn 1975–1986",
+      "question": "Đặc điểm nào sau đây KHÔNG phải là hạn chế của kinh tế – xã hội Việt Nam sau 10 năm xây dựng CNXH (1975–1986)?",
+      "options": [
+        "Khủng hoảng kinh tế – xã hội kéo dài",
+        "Lạm phát tăng cao và kéo dài",
+        "Sản xuất tăng chậm và không ổn định",
+        "Dân số tăng nhanh"
+      ],
+      "correctIndex": 3,
+      "explanation": "Sau 10 năm xây dựng CNXH (1975–1986), đất nước lâm vào khủng hoảng kinh tế – xã hội nghiêm trọng với các hạn chế chủ yếu: sản xuất tăng chậm, mất cân đối lớn, lạm phát phi mã kéo dài, đời sống nhân dân gặp nhiều khó khăn; “dân số tăng nhanh” không phải đặc trưng cốt lõi của khủng hoảng cơ chế quản lý giai đoạn này."
+    },
+    {
+      "id": "q-105",
+      "chapterId": "ch3",
+      "category": "Đại hội VI (1986)",
+      "question": "Đại hội đại biểu toàn quốc lần thứ VI của Đảng (12/1986) xác định phải tập trung thực hiện ba chương trình kinh tế lớn nào?",
+      "options": [
+        "Lương thực – thực phẩm, công nghiệp nặng và hàng xuất khẩu",
+        "Lương thực – thực phẩm, hàng tiêu dùng và hàng xuất khẩu",
+        "Công nghiệp nặng, giao thông vận tải và năng lượng",
+        "Nông nghiệp, lâm nghiệp và ngư nghiệp"
+      ],
+      "correctIndex": 1,
+      "explanation": "Tại Đại hội VI (12/1986), Đảng xác định bố trí lại cơ cấu sản xuất, cơ cấu đầu tư và tập trung sức người, sức của thực hiện bằng được **ba chương trình kinh tế lớn**: lương thực – thực phẩm, hàng tiêu dùng và hàng xuất khẩu.",
+      "citations": [
+        {
+          "page": 132,
+          "quote": "Lương thực, thực phẩm thiếu, nạn đói xảy ra ở nhiều nơi, lạm phát cao, đời sống nhân dân rất khó khăn. Sự dao động về tư tưởng chính trị, giảm sút niềm tin vào con đường xã hội chủ nghĩa ngày càng lan rộng."
+        }
+      ]
+    },
+    {
+      "id": "q-106",
+      "chapterId": "ch3",
+      "category": "Đại hội VI (1986)",
+      "question": "Đại hội lần thứ VI (1986) của Đảng đã đề ra chủ trương đổi mới kinh tế nào sau đây?",
+      "options": [
+        "Thực hiện nhất quán phát triển nền kinh tế kế hoạch hóa tập trung bao cấp",
+        "Thực hiện nhất quán chính sách phát triển nền kinh tế nhiều thành phần",
+        "Đẩy mạnh phát triển kinh tế tri thức và chuyển đổi số",
+        "Đẩy mạnh hội nhập kinh tế quốc tế sâu rộng và toàn diện"
+      ],
+      "correctIndex": 1,
+      "explanation": "Đại hội VI (12/1986, tr.130) đánh dấu bước ngoặt đổi mới tư duy kinh tế: thực hiện nhất quán chính sách phát triển nhiều thành phần kinh tế, xóa bỏ cơ chế tập trung quan liêu, hành chính, bao cấp chuyển sang hạch toán kinh doanh XHCN.",
+      "citations": [
+        {
+          "page": 130,
+          "quote": "Thực hiện nhất quán chính sách phát triển nhiều thành phần kinh tế. Đổi mới cơ chế quản lý, xóa bỏ cơ chế tập trung quan liêu, hành chính, bao cấp chuyển sang hạch toán, kinh doanh, kết hợp kế hoạch với thị trường."
+        }
+      ]
+    },
+    {
+      "id": "q-107",
+      "chapterId": "ch3",
+      "category": "Đại hội VII (1991)",
+      "question": "Trong “Chiến lược ổn định và phát triển kinh tế – xã hội đến năm 2000” thông qua tại Đại hội VII (1991), Đảng xác định phấn đấu ra khỏi khủng hoảng vào năm nào?",
+      "options": [
+        "Năm 2000",
+        "Năm 2020",
+        "Năm 2005",
+        "Năm 2010"
+      ],
+      "correctIndex": 0,
+      "explanation": "Tại Đại hội VII (6/1991, tr.137), lần đầu tiên Đảng thông qua “Chiến lược ổn định và phát triển kinh tế – xã hội đến năm 2000”, xác định mục tiêu tổng quát đến năm 2000 là ra khỏi khủng hoảng, ổn định tình hình kinh tế – xã hội và phấn đấu vượt qua tình trạng nước nghèo và kém phát triển.",
+      "citations": [
+        {
+          "page": 137,
+          "quote": "Đại hội VII lần đầu tiên thông qua Chiến lược ổn định và phát triển kinh tế-xã hội đến năm 2000, trong đó xác định mục tiêu tổng quát đến năm 2000 là ra khỏi khủng hoảng, ổn định tình hình kinh tế-xã hội, phấn đấu vượt qua tình trạng nước nghèo và kém phát triển. GDP năm 2000 tăng gấp đôi so với năm 1990."
+        }
+      ]
+    },
+    {
+      "id": "q-108",
+      "chapterId": "ch3",
+      "category": "Cương lĩnh 1991",
+      "question": "Nội dung nào sau đây KHÔNG phải là một trong 6 đặc trưng của chủ nghĩa xã hội được Đại hội lần thứ VII (1991) thông qua?",
+      "options": [
+        "Do nhân dân lao động làm chủ",
+        "Có nền kinh tế phát triển cao dựa trên lực lượng sản xuất hiện đại và chế độ công hữu về các tư liệu sản xuất chủ yếu",
+        "Dân giàu, nước mạnh, dân chủ, công bằng, văn minh",
+        "Có nền văn hóa tiên tiến, đậm đà bản sắc dân tộc"
+      ],
+      "correctIndex": 2,
+      "explanation": "Cương lĩnh năm 1991 (ĐH VII, tr.136) xác định **6 đặc trưng** của CNXH (chưa có đặc trưng “Dân giàu, nước mạnh, dân chủ, công bằng, văn minh” — đặc trưng này được bổ sung từ ĐH X năm 2006 và hoàn thiện trong 8 đặc trưng của Cương lĩnh 2011).",
+      "citations": [
+        {
+          "page": 136,
+          "quote": "Cương lĩnh nêu rõ xã hội xã hội chủ nghĩa mà nhân dân ta xây dựng là một xã hội có 6 đặc trưng cơ bản là: “Do nhân dân lao động làm chủ. Có một nền kinh tế phát triển cao dựa trên lực lượng sản xuất hiện đại và chế độ công hữu về các tư liệu sản xuất chủ yếu."
+        }
+      ]
+    },
+    {
+      "id": "q-109",
+      "chapterId": "ch3",
+      "category": "Cương lĩnh 1991",
+      "question": "Đặc trưng xây dựng CNXH “Có nền văn hóa tiên tiến, đậm đà bản sắc dân tộc” được thông qua lần đầu tiên tại Đại hội nào của Đảng?",
+      "options": [
+        "Đại hội lần thứ VII (1991) của Đảng",
+        "Đại hội lần thứ VIII (1996) của Đảng",
+        "Đại hội lần thứ XI (2011) của Đảng",
+        "Đại hội lần thứ X (2006) của Đảng"
+      ],
+      "correctIndex": 0,
+      "explanation": "Trong Cương lĩnh xây dựng đất nước trong thời kỳ quá độ lên CNXH thông qua tại Đại hội VII (6/1991, tr.136), Đảng lần đầu tiên xác định một trong 6 đặc trưng cơ bản của xã hội XHCN ở nước ta là “Có nền văn hóa tiên tiến, đậm đà bản sắc dân tộc”.",
+      "citations": [
+        {
+          "page": 136,
+          "quote": "Có nền văn hóa tiên tiến, đậm đà bản sắc dân tộc. Con người được giải phóng khỏi áp bức, bóc lột, bất công, làm theo năng lực, hưởng theo lao động, có cuộc sống ấm no, tự do, hạnh phúc, có điều kiện phát triển toàn diện cá nhân."
+        }
+      ]
+    },
+    {
+      "id": "q-110",
+      "chapterId": "ch3",
+      "category": "Hội nghị giữa nhiệm kỳ 1994",
+      "question": "Nội dung nào sau đây KHÔNG phải là một trong bốn nguy cơ mà Hội nghị đại biểu toàn quốc giữa nhiệm kỳ khóa VII (1/1994) chỉ ra?",
+      "options": [
+        "Nguy cơ “diễn biến hòa bình” của các thế lực thù địch",
+        "Nguy cơ tụt hậu xa hơn về kinh tế so với nhiều nước trong khu vực và trên thế giới",
+        "Nguy cơ xuống cấp về văn hóa, đạo đức và lối sống",
+        "Nguy cơ chệch hướng xã hội chủ nghĩa"
+      ],
+      "correctIndex": 2,
+      "explanation": "Hội nghị đại biểu toàn quốc giữa nhiệm kỳ khóa VII (1/1994, tr.138, 203, 213) lần đầu chỉ rõ **4 nguy cơ lớn**: (1) tụt hậu xa hơn về kinh tế; (2) chệch hướng XHCN; (3) nạn tham nhũng và tệ quan liêu; (4) “diễn biến hòa bình” của các thế lực thù địch.",
+      "citations": [
+        {
+          "page": 203,
+          "quote": "Bốn nguy cơ mà Hội nghị đại biểu toàn quốc giữa nhiệm kỳ khóa VII của Đảng (năm 1994) nêu lên vẫn tồn tại, có mặt diễn biến phức tạp, như nguy cơ “diễn biến hòa bình” của các thế lực thù địch với những thủ đoạn mới tinh vi và thâm độc chống phá ta và những biểu hiện “tự diễn biến”, “tự chuyển hóa” trong nội bộ. Niềm tin của cán bộ, đảng viên và nhân dân vào Đảng, chế độ có mặt bị giảm sút."
+        }
+      ]
+    },
+    {
+      "id": "q-111",
+      "chapterId": "ch3",
+      "category": "Đối ngoại 1995",
+      "question": "Thành công nổi bật của ngoại giao Việt Nam trong năm 1995 là sự kiện nào sau đây?",
+      "options": [
+        "Việt Nam chính thức gia nhập Hiệp hội các quốc gia Đông Nam Á (ASEAN)",
+        "Việt Nam trở thành thành viên chính thức của Liên Hợp Quốc",
+        "Việt Nam chính thức gia nhập Tổ chức Thương mại Thế giới (WTO)",
+        "Việt Nam gia nhập Diễn đàn Hợp tác Kinh tế châu Á – Thái Bình Dương (APEC)"
+      ],
+      "correctIndex": 0,
+      "explanation": "Năm 1995 ghi dấu hai mốc son ngoại giao lớn (tr.140): bình thường hóa, thiết lập quan hệ ngoại giao Việt Nam – Hoa Kỳ (11/7/1995) và trở thành thành viên đầy đủ thứ 7 của ASEAN (28/7/1995). (LHQ: 1977; APEC: 1998; WTO: chính thức 1/2007.)",
+      "citations": [
+        {
+          "page": 140,
+          "quote": "Từ tháng 11-1991, Việt Nam và Trung Quốc bình thường hóa quan hệ và từng bước khôi phục và mở rộng quan hệ hữu nghị, hợp tác nhiều mặt; tăng cường quan hệ hữu nghị, đoàn kết đặc biệt với Lào; xây dựng quan hệ tốt với Campuchia; phát triển quan hệ với các nước trong khu vực, trở thành thành viên đầy đủ của Hiệp hội các quốc gia Đông Nam Á ngày 28-7-1995 (ASEAN) và thiết lập quan hệ ngoại giao Việt Nam - Hoa Kỳ ngày 11-7-1995. Đến cuối năm 1995, Việt Nam có quan hệ ngoại giao với 160 nước, quan hệ buôn bán với trên 100 nước…"
+        }
+      ]
+    },
+    {
+      "id": "q-112",
+      "chapterId": "ch3",
+      "category": "Đối ngoại Đổi mới",
+      "question": "Sự kiện nào sau đây KHÔNG phải là thành tựu đối ngoại của Việt Nam trong giai đoạn 1986–1996?",
+      "options": [
+        "Trở thành thành viên chính thức của Liên Hợp Quốc",
+        "Trở thành thành viên đầy đủ của ASEAN (7/1995)",
+        "Bình thường hóa quan hệ với Trung Quốc (11/1991)",
+        "Thiết lập quan hệ ngoại giao với Hoa Kỳ (7/1995)"
+      ],
+      "correctIndex": 0,
+      "explanation": "Trong giai đoạn 1986–1996 (tr.140), Việt Nam phá thế bao vây cấm vận với loạt dấu mốc lớn: bình thường hóa quan hệ với Trung Quốc (11/1991), thiết lập quan hệ ngoại giao với Hoa Kỳ (11/7/1995) và gia nhập ASEAN (28/7/1995). Còn Việt Nam đã trở thành thành viên Liên Hợp Quốc từ ngày 20/9/1977.",
+      "citations": [
+        {
+          "page": 140,
+          "quote": "Từ tháng 11-1991, Việt Nam và Trung Quốc bình thường hóa quan hệ và từng bước khôi phục và mở rộng quan hệ hữu nghị, hợp tác nhiều mặt; tăng cường quan hệ hữu nghị, đoàn kết đặc biệt với Lào; xây dựng quan hệ tốt với Campuchia; phát triển quan hệ với các nước trong khu vực, trở thành thành viên đầy đủ của Hiệp hội các quốc gia Đông Nam Á ngày 28-7-1995 (ASEAN) và thiết lập quan hệ ngoại giao Việt Nam - Hoa Kỳ ngày 11-7-1995. Đến cuối năm 1995, Việt Nam có quan hệ ngoại giao với 160 nước, quan hệ buôn bán với trên 100 nước…"
+        }
+      ]
+    },
+    {
+      "id": "q-113",
+      "chapterId": "ch3",
+      "category": "Đại hội VIII (1996)",
+      "question": "Đại hội nào của Đảng nhận định nước ta đã ra khỏi khủng hoảng kinh tế – xã hội?",
+      "options": [
+        "Đại hội lần thứ VII (1991) của Đảng",
+        "Đại hội lần thứ VIII (1996) của Đảng",
+        "Đại hội lần thứ X (2006) của Đảng",
+        "Đại hội lần thứ VI (1986) của Đảng"
+      ],
+      "correctIndex": 1,
+      "explanation": "Tổng kết 10 năm Đổi mới (1986–1996), Đại hội đại biểu toàn quốc lần thứ VIII (6/1996, tr.142) khẳng định: “Nước ta đã ra khỏi khủng hoảng kinh tế – xã hội, nhưng một số mặt còn chưa vững chắc”.",
+      "citations": [
+        {
+          "page": 142,
+          "quote": "Nước ta đã ra khỏi khủng hoảng kinh tế-xã hội, nhưng một số mặt còn chưa vững chắc. Con đường đi lên chủ nghĩa xã hội ngày càng được xác định rõ hơn."
+        }
+      ]
+    },
+    {
+      "id": "q-114",
+      "chapterId": "ch3",
+      "category": "Đại hội VIII (1996)",
+      "question": "Đại hội nào của Đảng chủ trương chuyển sang thời kỳ mới — đẩy mạnh công nghiệp hóa, hiện đại hóa đất nước?",
+      "options": [
+        "Đại hội lần thứ VIII (1996) của Đảng",
+        "Đại hội lần thứ VI (1986) của Đảng",
+        "Đại hội lần thứ VII (1991) của Đảng",
+        "Đại hội lần thứ X (2006) của Đảng"
+      ],
+      "correctIndex": 0,
+      "explanation": "Sau khi ra khỏi khủng hoảng kinh tế – xã hội, Đại hội VIII (1996, tr.142–143) xác định nhiệm vụ đề ra cho chặng đường đầu của thời kỳ quá độ đã cơ bản hoàn thành, cho phép chuyển sang thời kỳ phát triển mới: đẩy mạnh công nghiệp hóa, hiện đại hóa đất nước.",
+      "citations": [
+        {
+          "page": 142,
+          "quote": "Nước ta đã ra khỏi khủng hoảng kinh tế-xã hội, nhưng một số mặt còn chưa vững chắc. Con đường đi lên chủ nghĩa xã hội ngày càng được xác định rõ hơn."
+        }
+      ]
+    },
+    {
+      "id": "q-115",
+      "chapterId": "ch3",
+      "category": "Đại hội VIII (1996)",
+      "question": "Vì sao Đảng xác định bắt đầu đẩy mạnh công nghiệp hóa, hiện đại hóa đất nước từ năm 1996?",
+      "options": [
+        "Do Việt Nam đã hoàn thành công nghiệp hóa toàn diện",
+        "Do Việt Nam đã thoát khỏi tình trạng khủng hoảng về kinh tế – xã hội",
+        "Do kế hoạch bắt buộc đã đặt ra từ Đại hội VI",
+        "Do Việt Nam vừa trải qua đủ 10 năm đổi mới"
+      ],
+      "correctIndex": 1,
+      "explanation": "Theo nhận định của Đại hội VIII (6/1996, tr.142), cơ sở trực tiếp để nước ta chuyển sang thời kỳ đẩy mạnh công nghiệp hóa, hiện đại hóa đất nước từ năm 1996 là vì nước ta đã ra khỏi khủng hoảng kinh tế – xã hội, hoàn thành cơ bản nhiệm vụ chặng đường đầu của thời kỳ quá độ.",
+      "citations": [
+        {
+          "page": 142,
+          "quote": "Nước ta đã ra khỏi khủng hoảng kinh tế-xã hội, nhưng một số mặt còn chưa vững chắc. Con đường đi lên chủ nghĩa xã hội ngày càng được xác định rõ hơn."
+        }
+      ]
+    },
+    {
+      "id": "q-116",
+      "chapterId": "ch3",
+      "category": "Đại hội VIII (1996)",
+      "question": "Nội dung nào sau đây KHÔNG nằm trong 6 quan điểm về công nghiệp hóa, hiện đại hóa do Đại hội VIII (1996) của Đảng đề ra?",
+      "options": [
+        "Lấy việc phát huy nguồn lực con người là yếu tố cơ bản cho sự phát triển nhanh và bền vững",
+        "Khoa học và công nghệ là động lực của công nghiệp hóa, hiện đại hóa",
+        "Công nghiệp hóa, hiện đại hóa là sự nghiệp của toàn dân, của mọi thành phần kinh tế, trong đó kinh tế nhà nước giữ vai trò chủ đạo",
+        "Công nghiệp hóa – hiện đại hóa nông nghiệp, nông thôn, lấy nông nghiệp là mặt trận hàng đầu"
+      ],
+      "correctIndex": 3,
+      "explanation": "Theo Giáo trình LSĐ (tr.143), 6 quan điểm CNH–HĐH của Đại hội VIII gồm: giữ vững độc lập tự chủ đi đôi với mở rộng hợp tác quốc tế; CNH–HĐH là sự nghiệp của toàn dân (kinh tế nhà nước chủ đạo); phát huy nguồn lực con người là yếu tố cơ bản; khoa học và công nghệ là động lực; lấy hiệu quả KT–XH làm tiêu chuẩn cơ bản; kết hợp kinh tế với quốc phòng – an ninh. Khẩu hiệu “coi nông nghiệp là mặt trận hàng đầu” là của Đại hội V (1982).",
+      "citations": [
+        {
+          "page": 143,
+          "quote": "2) Công nghiệp hoá, hiện đại hoá là sự nghiệp của toàn dân, của mọi thành phần kinh tế, trong đó kinh tế nhà nước giữ vai trò chủ đạo. 3) Lấy việc phát huy nguồn lực con người là yếu tố cơ bản cho sự phát triển nhanh và bền vững."
+        }
+      ]
+    },
+    {
+      "id": "q-117",
+      "chapterId": "ch3",
+      "category": "Hội nghị khóa VIII",
+      "question": "Trong nhiệm kỳ Đại hội VIII (1996), Hội nghị Trung ương nào ban hành Nghị quyết về “Định hướng chiến lược phát triển giáo dục – đào tạo trong thời kỳ CNH, HĐH và nhiệm vụ đến năm 2000”?",
+      "options": [
+        "Hội nghị Trung ương lần thứ 3 khóa VIII (6/1997)",
+        "Hội nghị Trung ương lần thứ 5 khóa VIII (7/1998)",
+        "Hội nghị Trung ương lần thứ 2 khóa VIII (12/1996)",
+        "Hội nghị Trung ương lần thứ 7 khóa VIII (8/1999)"
+      ],
+      "correctIndex": 2,
+      "explanation": "Hội nghị Trung ương 2 khóa VIII (12/1996, tr.146) ban hành hai nghị quyết quan trọng về giáo dục – đào tạo và khoa học – công nghệ, khẳng định coi giáo dục – đào tạo cùng với khoa học và công nghệ là quốc sách hàng đầu.",
+      "citations": [
+        {
+          "page": 146,
+          "quote": "Để đáp ứng yêu cầu tạo nguồn nhân lực có chất lượng trong thời kỳ đẩy mạnh công nghiệp hóa, hiện đại hóa, Hội nghị Trung ương 2 khóa VIII (12-1996) đã ban hành hai nghị quyết quan trọng, nhấn mạnh coi giáo dục-đào tạo cùng với khoa học và công nghệ là quốc sách hàng đầu, là nhân tố quyết định tǎng trưởng kinh tế và phát triển xã hội."
+        }
+      ]
+    },
+    {
+      "id": "q-118",
+      "chapterId": "ch3",
+      "category": "Hội nghị khóa VIII",
+      "question": "Trong nhiệm kỳ Đại hội VIII (1996), Hội nghị Trung ương nào thông qua Nghị quyết về xây dựng và phát triển nền văn hóa Việt Nam tiên tiến, đậm đà bản sắc dân tộc?",
+      "options": [
+        "Hội nghị Trung ương lần thứ 2 khóa VIII (12/1996)",
+        "Hội nghị Trung ương lần thứ 3 khóa VIII (6/1997)",
+        "Hội nghị Trung ương lần thứ 7 khóa VIII (8/1999)",
+        "Hội nghị Trung ương lần thứ 5 khóa VIII (7/1998)"
+      ],
+      "correctIndex": 3,
+      "explanation": "Hội nghị Trung ương 5 khóa VIII (7/1998, tr.147) ban hành Nghị quyết về xây dựng và phát triển nền văn hóa Việt Nam tiên tiến, đậm đà bản sắc dân tộc — được ví như “Tuyên ngôn văn hóa” của Đảng trong thời kỳ CNH–HĐH, khẳng định văn hóa là nền tảng tinh thần của xã hội, vừa là mục tiêu vừa là động lực phát triển.",
+      "citations": [
+        {
+          "page": 147,
+          "quote": "Trung ương nhấn mạnh quan điểm: Vǎn hóa là nền tảng tinh thần của xã hội, vừa là mục tiêu vừa là động lực thúc đẩy sự phát triển kinh tế-xã hội. Xây dựng và phát triển kinh tế phải nhằm mục tiêu vǎn hóa, vì xã hội công bằng, vǎn minh, con người phát triển toàn diện."
+        }
+      ]
+    },
+    {
+      "id": "q-119",
+      "chapterId": "ch3",
+      "category": "Đại hội IX (2001)",
+      "question": "Mục tiêu chiến lược tạo nền tảng để đến năm 2020 nước ta cơ bản trở thành “một nước công nghiệp theo hướng hiện đại” được nêu trong Chiến lược 2001–2010 tại Đại hội nào?",
+      "options": [
+        "Đại hội lần thứ VIII (1996) của Đảng",
+        "Đại hội lần thứ VII (1991) của Đảng",
+        "Đại hội lần thứ X (2006) của Đảng",
+        "Đại hội lần thứ IX (2001) của Đảng"
+      ],
+      "correctIndex": 3,
+      "explanation": "Đại hội IX (4/2001, tr.149) thông qua Chiến lược phát triển kinh tế – xã hội 10 năm 2001–2010 với mục tiêu đưa nước ta ra khỏi tình trạng kém phát triển và tạo nền tảng để đến năm 2020 nước ta cơ bản trở thành một nước công nghiệp theo hướng hiện đại.",
+      "citations": [
+        {
+          "page": 149,
+          "quote": "(2001-2010) với mục tiêu tổng quát là đưa nước ta ra khỏi tình trạng kém phát triển, tạo nền tảng để đến năm 2020 nước ta cơ bản trở thành một nước công nghiệp theo hướng hiện đại; tiếp tục đưa GDP năm 2010 lên gấp đôi so với năm 2000. Đại hội khẳng định những bài học đổi mới do các Đại hội VI, VII, VIII của Đảng nêu lên vẫn còn có giá trị lớn, nhất là những bài học: Trong quá trình đổi mới phải kiên trì mục tiêu độc lập dân tộc và chủ nghĩa xã hội trên nền tảng chủ nghĩa Mác-Lênin và tư tưởng Hồ Chí Minh."
+        }
+      ]
+    },
+    {
+      "id": "q-120",
+      "chapterId": "ch3",
+      "category": "KTTT định hướng XHCN",
+      "question": "Nền kinh tế thị trường định hướng xã hội chủ nghĩa ở Việt Nam là nền kinh tế như thế nào?",
+      "options": [
+        "Là nền kinh tế mà Nhà nước đề ra toàn bộ chỉ tiêu, kế hoạch pháp lệnh thay cho quy luật cung – cầu",
+        "Là một kiểu tổ chức kinh tế chỉ chịu sự chi phối của kế hoạch tập trung theo định hướng XHCN",
+        "Là nền kinh tế tuân thủ hoàn toàn quy luật thị trường tự do, Nhà nước không can thiệp vào phân phối",
+        "Là một kiểu tổ chức kinh tế vừa tuân thủ theo quy luật của kinh tế thị trường vừa chịu sự dẫn dắt, chi phối bởi các nguyên tắc và bản chất của chủ nghĩa xã hội"
+      ],
+      "correctIndex": 3,
+      "explanation": "Đại hội IX (2001, tr.150) xác định KTTT định hướng XHCN là mô hình kinh tế tổng quát của nước ta trong thời kỳ quá độ: vừa vận động theo quy luật kinh tế thị trường (cung – cầu, giá trị, cạnh tranh) vừa chịu sự quản lý của Nhà nước và dẫn dắt, chi phối bởi các nguyên tắc, bản chất của CNXH.",
+      "citations": [
+        {
+          "page": 150,
+          "quote": "Đảng, Nhà nước chủ trương thực hiện nhất quán và lâu dài nền kinh tế thị trường định hướng xã hội chủ nghĩa; coi đây là mô hình kinh tế tổng quát của nước ta trong thời kỳ quá độ đi lên chủ nghĩa xã hội."
+        }
+      ]
+    },
+    {
+      "id": "q-121",
+      "chapterId": "ch3",
+      "category": "Thành tựu Đổi mới",
+      "question": "Việt Nam đã ra khỏi tình trạng nước nghèo, kém phát triển, bước vào nhóm các nước có thu nhập trung bình từ năm nào?",
+      "options": [
+        "Năm 2009",
+        "Năm 2010",
+        "Năm 2008",
+        "Năm 2007"
+      ],
+      "correctIndex": 2,
+      "explanation": "Theo Giáo trình LSĐ (tr.160, 213), nhờ thành tựu Đổi mới liên tục, đến năm 2008 Việt Nam đã chính thức ra khỏi tình trạng nước nghèo, kém phát triển, đứng vào nhóm các nước đang phát triển có thu nhập trung bình.",
+      "citations": [
+        {
+          "page": 213,
+          "quote": "khỏi khủng hoảng kinh tế-xã hội (1996), đảy mạnh công nghiệp hóa, hiện đại hóa, ra khỏi tình trạng của nước nghèo, kém phát triển, trở thành nước có mức thu nhập trung bình (2008), phấn đấu sớm trở thành nước công nghiệp theo hướng hiện đại. Đời sống nhân dân không ngừng được cải thiện cả về vật chất và văn hóa tinh thần."
+        }
+      ]
+    },
+    {
+      "id": "q-122",
+      "chapterId": "ch3",
+      "category": "Đại hội XI (2011)",
+      "question": "Nội dung nào sau đây KHÔNG phải là một trong ba bước đột phá chiến lược mà Đại hội XI (2011) của Đảng đề ra?",
+      "options": [
+        "Xây dựng hệ thống kết cấu hạ tầng đồng bộ, với một số công trình hiện đại, tập trung vào hệ thống giao thông và hạ tầng đô thị lớn",
+        "Phát triển nhanh nguồn nhân lực, nhất là nguồn nhân lực chất lượng cao gắn với đổi mới căn bản nền giáo dục và ứng dụng khoa học, công nghệ",
+        "Hoàn thiện thể chế kinh tế thị trường định hướng XHCN, trọng tâm là tạo lập môi trường cạnh tranh bình đẳng và cải cách hành chính",
+        "Chuyển mạnh về cải cách hành chính, đẩy mạnh đấu tranh phòng chống tham nhũng, lãng phí, tăng cường sự lãnh đạo của Đảng"
+      ],
+      "correctIndex": 3,
+      "explanation": "Chiến lược phát triển KT–XH 2011–2020 tại Đại hội XI (tr.177) xác định **3 đột phá chiến lược**: (1) Hoàn thiện thể chế KTTT định hướng XHCN; (2) Phát triển nhanh nguồn nhân lực chất lượng cao; (3) Xây dựng hệ thống kết cấu hạ tầng đồng bộ. Nội dung phòng chống tham nhũng và tăng cường lãnh đạo của Đảng thuộc công tác xây dựng Đảng, không phải 1 trong 3 đột phá chiến lược.",
+      "citations": [
+        {
+          "page": 177,
+          "quote": "Ba đột phá chiến lược: Hoàn thiện thể chế kinh tế thị trường định hướng xã hội chủ nghĩa, trọng tâm là tạo lập môi trường cạnh tranh bình đẳng và cải cách hành chính. Phát triển nhanh nguồn nhân lực, nhất là nguồn nhân lực chất lượng cao, tập trung vào việc đổi mới căn bản và toàn diện nền giáo dục quốc dân; gắn kết chặt chẽ phát triển nguồn nhân lực với phát triển và ứng dụng khoa học, công nghệ."
+        }
+      ]
+    },
+    {
+      "id": "q-123",
+      "chapterId": "ch3",
+      "category": "Cương lĩnh 2011",
+      "question": "Điền từ còn thiếu trong bài học kinh nghiệm về sự lãnh đạo của Đảng: “Sự lãnh đạo đúng đắn của Đảng là nhân tố …… thắng lợi của cách mạng Việt Nam”?",
+      "options": [
+        "Hàng đầu quyết định",
+        "Đặc biệt quyết định",
+        "Quan trọng quyết định",
+        "Hàng đầu bảo đảm"
+      ],
+      "correctIndex": 0,
+      "explanation": "Cương lĩnh 2011 và Giáo trình LSĐ (tr.4, 12, 31) khẳng định nguyên văn bài học kinh nghiệm lớn: “Sự lãnh đạo đúng đắn của Đảng là nhân tố hàng đầu quyết định thắng lợi của cách mạng Việt Nam”.",
+      "citations": [
+        {
+          "page": 4,
+          "quote": "Sự lãnh đạo đúng đắn của Đảng là nhân tố hàng đầu quyết định thắng lợi của cách mạng. Đảng thường xuyên tự xây dựng và chỉnh đốn để hoàn thành sứ mệnh lịch sử trước đất nước và dân tộc."
+        }
+      ]
+    },
+    {
+      "id": "q-124",
+      "chapterId": "ch3",
+      "category": "Đại hội XIII (2021)",
+      "question": "Đại hội đại biểu toàn quốc lần thứ XIII của Đảng diễn ra vào thời gian nào?",
+      "options": [
+        "Tháng 1 năm 2021",
+        "Tháng 4 năm 2021",
+        "Tháng 3 năm 2021",
+        "Tháng 2 năm 2021"
+      ],
+      "correctIndex": 0,
+      "explanation": "Đại hội đại biểu toàn quốc lần thứ XIII của Đảng Cộng sản Việt Nam diễn ra từ ngày 25/1 đến ngày 1/2/2021 tại Thủ đô Hà Nội (khai mạc tháng 1/2021)."
+    },
+    {
+      "id": "q-125",
+      "chapterId": "ch3",
+      "category": "Đại hội XIII (2021)",
+      "question": "Tại Đại hội lần thứ XIII (2021), Đảng xác định mục tiêu phấn đấu đến năm 2025 (kỷ niệm 50 năm giải phóng hoàn toàn miền Nam, thống nhất đất nước) Việt Nam sẽ đạt mức nào?",
+      "options": [
+        "Trở thành nước phát triển, thu nhập cao",
+        "Là nước đang phát triển, có công nghiệp theo hướng hiện đại, vượt qua mức thu nhập trung bình thấp",
+        "Là nước đang phát triển, có công nghiệp hiện đại, thu nhập trung bình cao",
+        "Trở thành nước phát triển, thu nhập thấp"
+      ],
+      "correctIndex": 1,
+      "explanation": "Đại hội XIII (2021) xác định 3 mốc mục tiêu chiến lược: đến **2025** là nước đang phát triển, có công nghiệp theo hướng hiện đại, vượt qua mức thu nhập trung bình thấp; đến **2030** có công nghiệp hiện đại, thu nhập trung bình cao; đến **2045** trở thành nước phát triển, thu nhập cao."
     }
   ],
   "matchPairs": [
