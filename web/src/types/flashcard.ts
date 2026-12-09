@@ -9,7 +9,7 @@ export interface HighlightSpan {
 
 export type CardType = 'cloze' | 'qa' | 'concept';
 export type ChapterFilter = 'all' | 'ch1' | 'ch2' | 'ch3';
-export type StudyTab = 'quiz' | 'match' | 'flashcard' | 'timeline';
+export type StudyTab = 'quiz' | 'match' | 'timeline';
 
 export interface TextbookCitation {
   page: number;

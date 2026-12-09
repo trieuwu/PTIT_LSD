@@ -9,7 +9,7 @@ const SLIDES = [
   {
     emoji: '🌙⚡',
     pill: 'Bước 1 / 3 • Lộ trình nhớ nhanh trong 1 đêm',
-    title: 'Đừng học vẹt từng câu — hãy đi theo 4 bước phản xạ!',
+    title: 'Đừng học vẹt từng câu — hãy đi theo 3 bước phản xạ!',
     items: [
       {
         icon: '🗺️',
@@ -21,19 +21,13 @@ const SLIDES = [
         icon: '🧩',
         bg: 'var(--pink-soft)',
         head: '2. Chơi Ghép cặp tốc độ (3–5 ván)',
-        desc: 'Bật công tắc “Bộ Siêu Dễ Nhầm” để tạo phản xạ ghép sự kiện ↔ đáp án chỉ trong 15–20 giây/ván.',
+        desc: 'Bật công tắc “Bộ Siêu Dễ Nhầm” để tạo phản xạ nhanh; các đầu mục ghép sai sẽ tự lưu vào “Kiến thức chưa nhớ”.',
       },
       {
         icon: '⚡',
         bg: 'var(--sun-soft)',
         head: '3. Cày Trắc nghiệm 4 đáp án & ôn lại câu sai',
         desc: 'Làm vòng 10 hoặc 20 câu. Sai câu nào hệ thống tự gom lại để bấm “Ôn lại ngay câu sai” cuối vòng.',
-      },
-      {
-        icon: '🃏',
-        bg: 'var(--mint-soft)',
-        head: '4. Chốt Flashcard bôi vàng (Điền khuyết)',
-        desc: 'Che đúng các từ khóa bôi vàng trọng tâm — bấm “Chưa nhớ” thẻ sẽ tự quay lại sau 3 thẻ!',
       },
     ],
   },
@@ -52,13 +46,7 @@ const SLIDES = [
         icon: '🧩',
         bg: 'var(--pink-soft)',
         head: 'Ở tab Ghép cặp (Match Game)',
-        desc: 'Chạm 1 thẻ cột trái (hồng) rồi chạm đáp án tương ứng cột phải (xanh) — cố gắng phá kỷ lục thời gian!',
-      },
-      {
-        icon: '🃏',
-        bg: 'var(--mint-soft)',
-        head: 'Ở tab Flashcard',
-        desc: 'Bấm trực tiếp vào từng ô vàng để hé lộ lẻ từng cụm, hoặc bấm cả thẻ / Space để lật. Phím 1 = Chưa nhớ, 2 = Đã nhớ.',
+        desc: 'Chạm 1 thẻ cột trái (hồng) rồi chạm đáp án tương ứng cột phải (xanh). Đầu mục ghép sai tự lưu vào “Kiến thức chưa nhớ”.',
       },
     ],
   },
@@ -76,8 +64,8 @@ const SLIDES = [
       {
         icon: '🖍️',
         bg: 'var(--sun-soft)',
-        head: 'Ưu tiên công tắc “Chỉ thẻ bôi vàng” & “Bộ Siêu Dễ Nhầm”',
-        desc: 'Nếu thời gian gấp, chỉ cần quét sạch 199 thẻ bôi vàng + 63 câu trắc nghiệm + 5 bảng so sánh là rất chắc tay.',
+        head: 'Ưu tiên “Bộ Siêu Dễ Nhầm” & 83 câu Trắc nghiệm',
+        desc: 'Nếu thời gian gấp, hãy quét sạch 83 câu trắc nghiệm + Bộ Siêu Dễ Nhầm ở Ghép cặp + 5 bảng so sánh là rất chắc tay.',
       },
       {
         icon: '✅',

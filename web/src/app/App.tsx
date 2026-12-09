@@ -4,7 +4,6 @@ import { OnboardingGuide } from '../components/OnboardingGuide';
 import { SplashIntro } from '../components/SplashIntro';
 import { MatchGameMode } from '../features/match/MatchGameMode';
 import { QuizMode } from '../features/quiz/QuizMode';
-import { FlashcardMode } from '../features/study/FlashcardMode';
 import { TimelineMode } from '../features/timeline/TimelineMode';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { fetchStudyData } from '../services/deckService';
@@ -13,7 +12,6 @@ import type { ChapterFilter, StudyData, StudyTab } from '../types/flashcard';
 const TABS: { id: StudyTab; emoji: string; label: string }[] = [
   { id: 'quiz', emoji: '⚡', label: 'Trắc nghiệm' },
   { id: 'match', emoji: '🧩', label: 'Ghép cặp' },
-  { id: 'flashcard', emoji: '🃏', label: 'Flashcard' },
   { id: 'timeline', emoji: '🗺️', label: 'Dòng thời gian' },
 ];
 
@@ -140,7 +138,6 @@ export function App() {
       <main>
         {activeTab === 'quiz' && <QuizMode quizzes={data.quizzes} chapterFilter={chapterFilter} />}
         {activeTab === 'match' && <MatchGameMode pairs={data.matchPairs} chapterFilter={chapterFilter} />}
-        {activeTab === 'flashcard' && <FlashcardMode cards={data.cards} chapterFilter={chapterFilter} />}
         {activeTab === 'timeline' && (
           <TimelineMode timeline={data.timeline} comparisons={data.comparisons} />
         )}
