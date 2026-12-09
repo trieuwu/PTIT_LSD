@@ -17,6 +17,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 PROCESSED = REPO_ROOT / "data" / "processed" / "study_data.json"
 REPORT = REPO_ROOT / "data" / "processed" / "extraction_report.json"
 WEB_DATA = REPO_ROOT / "web" / "public" / "data" / "study_data.json"
+LMS_PROCESSED = REPO_ROOT / "data" / "processed" / "lms_data.json"
+LMS_WEB_DATA = REPO_ROOT / "web" / "public" / "data" / "lms_data.json"
 
 
 def main() -> int:
@@ -50,6 +52,18 @@ def main() -> int:
     if not WEB_DATA.exists() or WEB_DATA.read_text(encoding="utf-8") != PROCESSED.read_text(encoding="utf-8"):
         errors.append("web/public/data/study_data.json out of sync with data/processed/study_data.json")
 
+    lms_count = 0
+    if LMS_PROCESSED.exists():
+        lms_data = json.loads(LMS_PROCESSED.read_text(encoding="utf-8"))
+        lms_questions = lms_data.get("questions", [])
+        lms_count = len(lms_questions)
+        for q in lms_questions:
+            opts = q.get("options", [])
+            if len(opts) != 4 or not (0 <= q.get("correctIndex", -1) < 4):
+                errors.append(f"{q.get('id', 'lms')}: invalid LMS options or correctIndex")
+        if not LMS_WEB_DATA.exists() or LMS_WEB_DATA.read_text(encoding="utf-8") != LMS_PROCESSED.read_text(encoding="utf-8"):
+            errors.append("web/public/data/lms_data.json out of sync with data/processed/lms_data.json")
+
     if errors:
         print(f"FAIL ({len(errors)} issues):")
         for e in errors[:20]:
@@ -59,7 +73,8 @@ def main() -> int:
     print(
         f"PASS: {len(data['cards'])} cards ({report['coveragePercent']}% coverage), "
         f"{len(data['quizzes'])} quizzes, {len(data['matchPairs'])} match pairs, "
-        f"{len(data['timeline'])} timeline eras, {len(data['comparisons'])} comparison tables."
+        f"{len(data['timeline'])} timeline eras, {len(data['comparisons'])} comparison tables, "
+        f"{lms_count} LMS questions."
     )
     return 0
 

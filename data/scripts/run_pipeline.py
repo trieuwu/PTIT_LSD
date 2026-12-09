@@ -13,10 +13,11 @@ from pathlib import Path
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
 STEPS = [
-    ("1/4 Extract & normalize LSĐ.docx", SCRIPTS_DIR / "extract_flashcards.py"),
-    ("2/4 Enrich verbatim textbook citations", SCRIPTS_DIR / "enrich_citations.py"),
-    ("3/4 Run textbook PDF fact-check", SCRIPTS_DIR / "fact_check_pdf.py"),
-    ("4/4 Validate dataset schema & web sync", SCRIPTS_DIR / "validate_deck.py"),
+    ("1/5 Extract & normalize LSĐ.docx", SCRIPTS_DIR / "extract_flashcards.py"),
+    ("2/5 Extract LMS_LSD.html question bank", SCRIPTS_DIR / "extract_lms.py"),
+    ("3/5 Enrich verbatim textbook citations", SCRIPTS_DIR / "enrich_citations.py"),
+    ("4/5 Run textbook PDF fact-check", SCRIPTS_DIR / "fact_check_pdf.py"),
+    ("5/5 Validate dataset schema & web sync", SCRIPTS_DIR / "validate_deck.py"),
 ]
 
 
