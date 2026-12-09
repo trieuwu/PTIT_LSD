@@ -24,10 +24,10 @@ const SLIDES = [
         desc: 'Bật công tắc “Bộ Siêu Dễ Nhầm” để tạo phản xạ nhanh; các đầu mục ghép sai sẽ tự lưu vào “Kiến thức chưa nhớ”.',
       },
       {
-        icon: '⚡',
-        bg: 'var(--sun-soft)',
-        head: '3. Cày Trắc nghiệm 4 đáp án & ôn lại câu sai',
-        desc: 'Làm vòng 10 hoặc 20 câu. Sai câu nào hệ thống tự gom lại để bấm “Ôn lại ngay câu sai” cuối vòng.',
+        icon: '🎓',
+        bg: 'var(--mint-soft)',
+        head: '3. Cày bộ “Ôn theo LMS” (100 câu chuẩn LMS PTIT) & Trắc nghiệm',
+        desc: 'Chọn từng chương hoặc từng Mục ôn tập (1–4), bấm chọn là hiện đáp án chuẩn LMS ngay, đảo đáp án và tự gom câu sai để ôn lại.',
       },
     ],
   },
@@ -37,10 +37,10 @@ const SLIDES = [
     title: 'Học bằng máy tính hay điện thoại đều cực mượt',
     items: [
       {
-        icon: '⚡',
-        bg: 'var(--sun-soft)',
-        head: 'Ở tab Trắc nghiệm',
-        desc: 'Bấm đáp án trực tiếp hoặc nhấn phím 1, 2, 3, 4 để chọn và Space / Enter để qua câu tiếp theo.',
+        icon: '🎓',
+        bg: 'var(--mint-soft)',
+        head: 'Ở tab Ôn theo LMS & Trắc nghiệm',
+        desc: 'Nhấn phím 1–4 để chọn đáp án nhanh; dùng mũi tên ← / → (LMS) hoặc Space / Enter (Trắc nghiệm) để chuyển câu.',
       },
       {
         icon: '🧩',

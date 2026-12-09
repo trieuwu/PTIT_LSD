@@ -2,14 +2,16 @@ import { HelpCircle } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { OnboardingGuide } from '../components/OnboardingGuide';
 import { SplashIntro } from '../components/SplashIntro';
+import { LmsMode } from '../features/lms/LmsMode';
 import { MatchGameMode } from '../features/match/MatchGameMode';
 import { QuizMode } from '../features/quiz/QuizMode';
 import { TimelineMode } from '../features/timeline/TimelineMode';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { fetchStudyData } from '../services/deckService';
-import type { ChapterFilter, StudyData, StudyTab } from '../types/flashcard';
+import { fetchLmsData, fetchStudyData } from '../services/deckService';
+import type { ChapterFilter, LmsData, StudyData, StudyTab } from '../types/flashcard';
 
 const TABS: { id: StudyTab; emoji: string; label: string }[] = [
+  { id: 'lms', emoji: '🎓', label: 'Ôn theo LMS' },
   { id: 'quiz', emoji: '⚡', label: 'Trắc nghiệm' },
   { id: 'match', emoji: '🧩', label: 'Ghép cặp' },
   { id: 'timeline', emoji: '🗺️', label: 'Dòng thời gian' },
@@ -17,8 +19,9 @@ const TABS: { id: StudyTab; emoji: string; label: string }[] = [
 
 export function App() {
   const [data, setData] = useState<StudyData | null>(null);
+  const [lmsData, setLmsData] = useState<LmsData | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<StudyTab>('quiz');
+  const [activeTab, setActiveTab] = useState<StudyTab>('lms');
   const [chapterFilter, setChapterFilter] = useState<ChapterFilter>('all');
 
   const [showSplash, setShowSplash] = useState(true);
@@ -26,8 +29,11 @@ export function App() {
   const [guideOpen, setGuideOpen] = useState(false);
 
   useEffect(() => {
-    fetchStudyData()
-      .then(setData)
+    Promise.all([fetchStudyData(), fetchLmsData()])
+      .then(([study, lms]) => {
+        setData(study);
+        setLmsData(lms);
+      })
       .catch((err) => setError(err instanceof Error ? err.message : 'Lỗi tải dữ liệu'));
   }, []);
 
@@ -58,7 +64,7 @@ export function App() {
     );
   }
 
-  if (!data) {
+  if (!data || !lmsData) {
     return (
       <div className="app-container" style={{ justifyContent: 'center', alignItems: 'center' }}>
         <div className="stage-card" style={{ textAlign: 'center' }}>
@@ -136,6 +142,9 @@ export function App() {
 
       {/* Main Active Mode */}
       <main>
+        {activeTab === 'lms' && lmsData && (
+          <LmsMode lmsData={lmsData} chapterFilter={chapterFilter} />
+        )}
         {activeTab === 'quiz' && <QuizMode quizzes={data.quizzes} chapterFilter={chapterFilter} />}
         {activeTab === 'match' && <MatchGameMode pairs={data.matchPairs} chapterFilter={chapterFilter} />}
         {activeTab === 'timeline' && (

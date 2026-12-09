@@ -9,7 +9,7 @@ export interface HighlightSpan {
 
 export type CardType = 'cloze' | 'qa' | 'concept';
 export type ChapterFilter = 'all' | 'ch1' | 'ch2' | 'ch3';
-export type StudyTab = 'quiz' | 'match' | 'timeline';
+export type StudyTab = 'quiz' | 'lms' | 'match' | 'timeline';
 
 export interface TextbookCitation {
   page: number;
@@ -106,4 +106,55 @@ export interface StudyData {
   matchPairs: MatchPair[];
   timeline: TimelineEra[];
   comparisons: ComparisonTable[];
+}
+
+export interface LmsChapter {
+  id: 'ch1' | 'ch2' | 'ch3';
+  number: number;
+  roman: string;
+  code: string;
+  title: string;
+  partCount: number;
+  questionCount: number;
+}
+
+export interface LmsPart {
+  id: string;
+  chapterId: 'ch1' | 'ch2' | 'ch3';
+  chapter: number;
+  part: number;
+  label: string;
+  url: string;
+  verified: string;
+  questionCount: number;
+}
+
+export interface LmsQuestion {
+  id: string;
+  chapterId: 'ch1' | 'ch2' | 'ch3';
+  chapter: number;
+  part: number;
+  partId: string;
+  sourceNumber: number;
+  url: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  note?: string;
+}
+
+export interface LmsData {
+  meta: {
+    title: string;
+    courseCode: string;
+    semester: string;
+    sourceFile: string;
+    generatedAt: string;
+    totalChapters: number;
+    totalParts: number;
+    totalQuestions: number;
+  };
+  chapters: LmsChapter[];
+  parts: LmsPart[];
+  questions: LmsQuestion[];
 }
