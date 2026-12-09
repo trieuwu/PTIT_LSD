@@ -318,6 +318,12 @@ button {
   border-color: var(--lavender-border);
 }
 
+.pill-coral {
+  background: var(--coral-soft);
+  color: #b42331;
+  border-color: #ffb3ba;
+}
+
 /* Progress Bar */
 .progress-track {
   width: 100%;
@@ -513,6 +519,129 @@ button {
   background: var(--coral-soft);
   border-color: var(--coral-danger);
   animation: wiggle 0.32s ease;
+}
+
+.match-wrong-box {
+  margin-top: 22px;
+  text-align: left;
+  background: #fff9f9;
+  border: 2px solid #ffd0d5;
+  border-radius: 22px;
+  padding: 16px 18px;
+}
+
+.match-wrong-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.match-wrong-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 900;
+  color: #9e1f2a;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.match-wrong-list {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.match-wrong-card {
+  background: #fff;
+  border: 2px solid var(--border-warm);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.match-wrong-pair-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .match-wrong-pair-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .match-wrong-arrow {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+}
+
+.match-wrong-side {
+  padding: 8px 11px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.match-wrong-side.is-left {
+  background: #fff7fa;
+  border: 1.5px solid var(--pink-border);
+  color: var(--ink-primary);
+}
+
+.match-wrong-side.is-right {
+  background: var(--mint-soft);
+  border: 1.5px solid var(--mint-border);
+  color: #0b5951;
+}
+
+.match-wrong-arrow {
+  color: var(--mint-dark);
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+}
+
+.match-wrong-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.match-wrong-note {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #b42331;
+  background: var(--coral-soft);
+  border-radius: 10px;
+  padding: 5px 10px;
+  line-height: 1.4;
+}
+
+.match-wrong-card-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.match-modal-footer {
+  padding: 12px 20px;
+  background: var(--bg-cream);
+  border-top: 2px solid var(--border-warm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 /* ---------------- FLASHCARD MODE ---------------- */
@@ -1073,3 +1202,4 @@ button {
   font-size: 0.76rem;
   color: #0f6b8a;
 }
+
