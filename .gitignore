@@ -32,8 +32,14 @@ build/
 *.log
 npm-debug.log*
 
-# Data pipeline local cache
+# Data pipeline local cache & tài liệu/data cục bộ
+# (web/public/data/*.json vẫn được track để GitHub Actions deploy Pages)
 data/.cache/
+data/raw/
+data/processed/
+*.docx
+*.pdf
+LMS_LSD.html
 
 # IDE / Editor
 .vscode/
