@@ -1024,17 +1024,6 @@ button {
   line-height: 1.5;
 }
 
-.splash-copyright-box {
-  width: 100%;
-  background: #fff9e6;
-  border: 2px dashed var(--sun-border);
-  border-radius: 16px;
-  padding: 10px 14px;
-  font-size: 0.82rem;
-  color: #7a4b00;
-  line-height: 1.5;
-}
-
 /* ---------------- VISUAL ONBOARDING GUIDE ---------------- */
 .guide-sheet {
   width: min(640px, 100%);

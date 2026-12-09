@@ -85,11 +85,6 @@ export function SplashIntro({ onFinish }: SplashIntroProps) {
           </p>
         </div>
 
-        <div className="splash-copyright-box">
-          💛 Bản quyền trí tuệ tài liệu gốc (<code>LSĐ.docx</code>) thuộc về{' '}
-          <strong>chị Văn Thị Mai Linh</strong> – D23 CNTT PTIT – CLB Lập Trình PTIT.
-        </div>
-
         {phase === 'credit' ? (
           <div className="splash-tap-hint">
             ✨ Chạm vào bất kỳ đâu để tiếp tục ✨

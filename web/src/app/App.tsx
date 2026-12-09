@@ -162,7 +162,7 @@ export function App() {
         >
           @trieuwu
         </a>
-        ) • 💛 {data.meta.attribution}
+        )
       </footer>
 
       {guideOpen && <OnboardingGuide onClose={handleCloseGuide} />}

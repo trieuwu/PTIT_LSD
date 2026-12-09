@@ -64,8 +64,8 @@ const SLIDES = [
       {
         icon: '🖍️',
         bg: 'var(--sun-soft)',
-        head: 'Ưu tiên “Bộ Siêu Dễ Nhầm” & 83 câu Trắc nghiệm',
-        desc: 'Nếu thời gian gấp, hãy quét sạch 83 câu trắc nghiệm + Bộ Siêu Dễ Nhầm ở Ghép cặp + 5 bảng so sánh là rất chắc tay.',
+        head: 'Ưu tiên “Ôn theo LMS” & 125 câu Trắc nghiệm',
+        desc: 'Nếu thời gian gấp, hãy quét sạch 100 câu LMS + 125 câu trắc nghiệm + Bộ Siêu Dễ Nhầm ở Ghép cặp + 5 bảng so sánh là rất chắc tay.',
       },
       {
         icon: '✅',
