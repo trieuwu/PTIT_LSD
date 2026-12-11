@@ -7,8 +7,8 @@ import { MatchGameMode } from '../features/match/MatchGameMode';
 import { QuizMode } from '../features/quiz/QuizMode';
 import { TimelineMode } from '../features/timeline/TimelineMode';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { fetchLmsData, fetchStudyData } from '../services/deckService';
-import type { ChapterFilter, LmsData, StudyData, StudyTab } from '../types/flashcard';
+import { fetchCongressMatchData, fetchLmsData, fetchStudyData } from '../services/deckService';
+import type { ChapterFilter, CongressMatchData, LmsData, StudyData, StudyTab } from '../types/flashcard';
 
 const TABS: { id: StudyTab; emoji: string; label: string }[] = [
   { id: 'lms', emoji: '🎓', label: 'Ôn theo LMS' },
@@ -20,6 +20,7 @@ const TABS: { id: StudyTab; emoji: string; label: string }[] = [
 export function App() {
   const [data, setData] = useState<StudyData | null>(null);
   const [lmsData, setLmsData] = useState<LmsData | null>(null);
+  const [congressData, setCongressData] = useState<CongressMatchData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<StudyTab>('lms');
   const [chapterFilter, setChapterFilter] = useState<ChapterFilter>('all');
@@ -29,10 +30,11 @@ export function App() {
   const [guideOpen, setGuideOpen] = useState(false);
 
   useEffect(() => {
-    Promise.all([fetchStudyData(), fetchLmsData()])
-      .then(([study, lms]) => {
+    Promise.all([fetchStudyData(), fetchLmsData(), fetchCongressMatchData()])
+      .then(([study, lms, congress]) => {
         setData(study);
         setLmsData(lms);
+        setCongressData(congress);
       })
       .catch((err) => setError(err instanceof Error ? err.message : 'Lỗi tải dữ liệu'));
   }, []);
@@ -64,7 +66,7 @@ export function App() {
     );
   }
 
-  if (!data || !lmsData) {
+  if (!data || !lmsData || !congressData) {
     return (
       <div className="app-container" style={{ justifyContent: 'center', alignItems: 'center' }}>
         <div className="stage-card" style={{ textAlign: 'center' }}>
@@ -146,7 +148,13 @@ export function App() {
           <LmsMode lmsData={lmsData} chapterFilter={chapterFilter} />
         )}
         {activeTab === 'quiz' && <QuizMode quizzes={data.quizzes} chapterFilter={chapterFilter} />}
-        {activeTab === 'match' && <MatchGameMode pairs={data.matchPairs} chapterFilter={chapterFilter} />}
+        {activeTab === 'match' && (
+          <MatchGameMode
+            pairs={data.matchPairs}
+            congressData={congressData}
+            chapterFilter={chapterFilter}
+          />
+        )}
         {activeTab === 'timeline' && (
           <TimelineMode timeline={data.timeline} comparisons={data.comparisons} />
         )}

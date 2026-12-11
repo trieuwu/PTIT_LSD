@@ -644,6 +644,224 @@ button {
   flex-wrap: wrap;
 }
 
+/* Match Sub-mode Switcher & Congress Match Mode */
+.match-mode-switcher {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 6px;
+  background: #fff;
+  border: 2.5px solid var(--border-warm);
+  border-radius: 20px;
+}
+
+@media (max-width: 600px) {
+  .match-mode-switcher {
+    grid-template-columns: 1fr;
+  }
+}
+
+.match-mode-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.match-mode-btn:hover {
+  background: var(--bg-cream);
+  color: var(--ink-primary);
+}
+
+.match-mode-btn.active {
+  background: var(--pink-soft);
+  border-color: var(--pink-border);
+  color: #c92a5d;
+}
+
+.match-mode-btn.is-congress.active {
+  background: var(--lavender-soft);
+  border-color: var(--lavender-border);
+  color: #5a38a8;
+}
+
+.match-mode-count {
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1.5px solid rgba(45, 38, 56, 0.08);
+}
+
+.congress-cat-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.congress-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--border-warm);
+  background: #fff;
+  color: var(--ink-secondary);
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.congress-cat-pill:hover {
+  border-color: #c8b6ff;
+  color: #5a38a8;
+}
+
+.congress-cat-pill.active {
+  background: #5a38a8;
+  border-color: #5a38a8;
+  color: #fff;
+}
+
+.congress-tile-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.congress-tile-tag {
+  display: inline-flex;
+  align-self: flex-start;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--lavender-soft);
+  color: #5a38a8;
+}
+
+.match-change-note {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #5a38a8;
+  background: var(--lavender-soft);
+  border-radius: 10px;
+  padding: 6px 10px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.match-citation-note {
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  background: var(--bg-cream);
+  border: 1.5px dashed var(--border-warm);
+  border-radius: 10px;
+  padding: 6px 10px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.congress-guide-sheet {
+  width: min(860px, 100%);
+  max-height: 86vh;
+}
+
+.congress-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 2px solid var(--border-warm);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink-secondary);
+}
+
+.congress-search-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.congress-guide-card {
+  background: #fff;
+  border: 2px solid var(--border-warm);
+  border-radius: 18px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.congress-guide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 1rem;
+}
+
+.congress-guide-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.congress-guide-theme {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #5a38a8;
+  background: var(--lavender-soft);
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+
+.congress-guide-section {
+  font-size: 0.83rem;
+  line-height: 1.48;
+}
+
+.congress-guide-label {
+  font-weight: 800;
+  margin-bottom: 3px;
+  color: var(--ink-primary);
+}
+
+.congress-guide-section ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
 /* ---------------- FLASHCARD MODE ---------------- */
 .flashcard-box {
   min-height: 330px;

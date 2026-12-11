@@ -19,6 +19,9 @@ REPORT = REPO_ROOT / "data" / "processed" / "extraction_report.json"
 WEB_DATA = REPO_ROOT / "web" / "public" / "data" / "study_data.json"
 LMS_PROCESSED = REPO_ROOT / "data" / "processed" / "lms_data.json"
 LMS_WEB_DATA = REPO_ROOT / "web" / "public" / "data" / "lms_data.json"
+CONGRESS_PROCESSED = REPO_ROOT / "data" / "processed" / "congress_match.json"
+CONGRESS_WEB_DATA = REPO_ROOT / "web" / "public" / "data" / "congress_match.json"
+CONGRESS_REPORT = REPO_ROOT / "data" / "processed" / "congress_fact_check.json"
 
 
 def main() -> int:
@@ -64,6 +67,34 @@ def main() -> int:
         if not LMS_WEB_DATA.exists() or LMS_WEB_DATA.read_text(encoding="utf-8") != LMS_PROCESSED.read_text(encoding="utf-8"):
             errors.append("web/public/data/lms_data.json out of sync with data/processed/lms_data.json")
 
+    congress_pair_count = 0
+    if not CONGRESS_PROCESSED.exists():
+        errors.append("data/processed/congress_match.json missing")
+    else:
+        congress_data = json.loads(CONGRESS_PROCESSED.read_text(encoding="utf-8"))
+        c_pairs = congress_data.get("pairs", [])
+        congress_pair_count = len(c_pairs)
+        if not congress_data.get("congresses"):
+            errors.append("congress_match.json missing congresses list")
+        if congress_pair_count == 0:
+            errors.append("congress_match.json has 0 pairs")
+        for cp in c_pairs:
+            if not cp.get("left") or not cp.get("right") or not (cp.get("citation") or {}).get("quote"):
+                errors.append(f"{cp.get('id', 'cm')}: incomplete congress match pair or missing citation")
+        if not CONGRESS_REPORT.exists():
+            errors.append("data/processed/congress_fact_check.json missing")
+        else:
+            c_rep = json.loads(CONGRESS_REPORT.read_text(encoding="utf-8"))
+            if c_rep.get("errorCount", 1) != 0 or c_rep.get("verifiedCitations") != congress_pair_count:
+                errors.append(
+                    f"congress_fact_check.json failed QA: verified={c_rep.get('verifiedCitations')}/{congress_pair_count}, errors={c_rep.get('errorCount')}"
+                )
+        if (
+            not CONGRESS_WEB_DATA.exists()
+            or CONGRESS_WEB_DATA.read_text(encoding="utf-8") != CONGRESS_PROCESSED.read_text(encoding="utf-8")
+        ):
+            errors.append("web/public/data/congress_match.json out of sync with data/processed/congress_match.json")
+
     if errors:
         print(f"FAIL ({len(errors)} issues):")
         for e in errors[:20]:
@@ -73,6 +104,7 @@ def main() -> int:
     print(
         f"PASS: {len(data['cards'])} cards ({report['coveragePercent']}% coverage), "
         f"{len(data['quizzes'])} quizzes, {len(data['matchPairs'])} match pairs, "
+        f"{congress_pair_count} congress match pairs, "
         f"{len(data['timeline'])} timeline eras, {len(data['comparisons'])} comparison tables, "
         f"{lms_count} LMS questions."
     )

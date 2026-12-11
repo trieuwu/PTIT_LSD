@@ -158,3 +158,65 @@ export interface LmsData {
   parts: LmsPart[];
   questions: LmsQuestion[];
 }
+
+export type CongressCategoryId =
+  | 'time_place'
+  | 'personnel_scale'
+  | 'core_content'
+  | 'key_changes'
+  | 'numbers_evolution';
+
+export interface CongressCategoryInfo {
+  id: CongressCategoryId;
+  label: string;
+  emoji: string;
+  description: string;
+}
+
+export interface CongressProfile {
+  id: string;
+  order: number;
+  shortName: string;
+  fullName: string;
+  chapterId: 'ch1' | 'ch2' | 'ch3';
+  time: string;
+  location: string;
+  leader: string;
+  delegates: string;
+  partyMembers: string;
+  centralCommittee: string;
+  themeOrLabel: string;
+  highlights: string[];
+  changes: string[];
+  numbers: string[];
+  pages: string;
+}
+
+export interface CongressMatchPair {
+  id: string;
+  congressId: string;
+  chapterId: 'ch1' | 'ch2' | 'ch3';
+  category: CongressCategoryId;
+  pairMode: 'congress_to_fact' | 'before_after';
+  isTricky: boolean;
+  left: string;
+  right: string;
+  changeNote: string;
+  citation: TextbookCitation;
+}
+
+export interface CongressMatchData {
+  meta: {
+    title: string;
+    sourceFile: string;
+    coverage: string;
+    generatedAt: string;
+    totalCongresses: number;
+    totalPairs: number;
+    trickyPairs: number;
+    categoryCounts: Record<CongressCategoryId, number>;
+  };
+  categories: CongressCategoryInfo[];
+  congresses: CongressProfile[];
+  pairs: CongressMatchPair[];
+}

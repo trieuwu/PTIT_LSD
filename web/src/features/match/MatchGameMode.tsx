@@ -14,11 +14,15 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
-import type { ChapterFilter, MatchPair } from '../../types/flashcard';
+import type { ChapterFilter, CongressMatchData, MatchPair } from '../../types/flashcard';
 import { shuffleArray } from '../../utils/textUtils';
+import { CongressMatchMode } from './CongressMatchMode';
+
+type MatchSubMode = 'general' | 'congress';
 
 interface MatchGameModeProps {
   pairs: MatchPair[];
+  congressData: CongressMatchData;
   chapterFilter: ChapterFilter;
 }
 
@@ -34,7 +38,8 @@ interface WrongPairReviewItem {
 
 const ROUND_PAIRS = 5;
 
-export function MatchGameMode({ pairs, chapterFilter }: MatchGameModeProps) {
+export function MatchGameMode({ pairs, congressData, chapterFilter }: MatchGameModeProps) {
+  const [subMode, setSubMode] = useLocalStorage<MatchSubMode>('ptit_lsd_match_submode_v1', 'general');
   const [trickyOnly, setTrickyOnly] = useState(false);
   const [bestTime, setBestTime] = useLocalStorage<number | null>('ptit_lsd_match_best_v2', null);
   const [unrememberedIds, setUnrememberedIds] = useLocalStorage<string[]>(
@@ -107,16 +112,16 @@ export function MatchGameMode({ pairs, chapterFilter }: MatchGameModeProps) {
     startBoard();
   }, [startBoard]);
 
-  // Stopwatch (pauses while unremembered list modal is open)
+  // Stopwatch (pauses while unremembered list modal is open or when switched to Congress sub-mode)
   useEffect(() => {
-    if (!running || unrememberedOpen) return;
+    if (subMode !== 'general' || !running || unrememberedOpen) return;
     const start = performance.now() - elapsedMs;
     const timer = window.setInterval(() => {
       setElapsedMs(performance.now() - start);
     }, 100);
     return () => window.clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running, unrememberedOpen]);
+  }, [subMode, running, unrememberedOpen]);
 
   const roundWrongReview = useMemo<WrongPairReviewItem[]>(() => {
     if (roundWrongAttempts.length === 0) return [];
@@ -214,7 +219,38 @@ export function MatchGameMode({ pairs, chapterFilter }: MatchGameModeProps) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      {/* Top Bar */}
+      {/* Dedicated Sub-mode Switcher inside Match */}
+      <div className="match-mode-switcher" role="tablist" aria-label="Chọn chế độ ghép cặp">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={subMode === 'general'}
+          className={`match-mode-btn ${subMode === 'general' ? 'active' : ''}`}
+          onClick={() => setSubMode('general')}
+        >
+          <span>🧩</span>
+          <span>Ghép cặp tổng hợp</span>
+          <span className="match-mode-count">{pairs.length} cặp</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={subMode === 'congress'}
+          className={`match-mode-btn is-congress ${subMode === 'congress' ? 'active' : ''}`}
+          onClick={() => setSubMode('congress')}
+        >
+          <span>🏛️</span>
+          <span>Ghép cặp Đại hội (Giáo trình)</span>
+          <span className="match-mode-count">{congressData.meta.totalPairs} cặp</span>
+        </button>
+      </div>
+
+      {subMode === 'congress' ? (
+        <CongressMatchMode data={congressData} chapterFilter={chapterFilter} />
+      ) : (
+        <>
+          {/* Top Bar */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button
@@ -455,6 +491,8 @@ export function MatchGameMode({ pairs, chapterFilter }: MatchGameModeProps) {
             </div>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );
